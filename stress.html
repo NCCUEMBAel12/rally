@@ -34,7 +34,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:#FBF9F4;
 <main>
 <h1>壓力測試</h1>
 <p class="muted">這一頁會在正式資料庫上模擬多位參加者<b>同時</b>領護照、輸入挑戰碼、拿三枚徽章、刷小遊戲成績、讀排行榜，再由兌換台逐一兌換，並量每個動作花多久。測試護照的屆別一律是「壓測」，跑完會自動刪除。</p>
-<p class="muted"><b>請用電腦的 Chrome 開啟，活動進行中不要執行。</b>測試期間不需要先到後台打開「開放領護照」。</p>
+<p class="muted"><b>請用電腦開啟（Chrome 或 Safari 都可以），活動進行中不要執行。</b>測試期間不需要先到後台打開「開放領護照」。<br>第 2 版：每位模擬參加者改用各自獨立的短連線，比較接近「每支手機一條連線」的實際狀況。</p>
 
 <div class="card">
 <div class="grid">
@@ -100,6 +100,21 @@ function note(name,text,cls){const tr=document.createElement('tr');tr.innerHTML=
   if(cls==='bad')bad++;else if(cls==='warn')warn++;log.push([cls==='bad'?'FAIL':cls==='warn'?'NOTE':'OK  ',name,text].join(' | '))}
 
 let F,cfg,apps=[];
+// 參加者身分：只登入、不開 Firestore 長連線。50 個長連線擠在同一個瀏覽器分頁會撞到單一連線 100 條串流的上限，
+// 量到的是瀏覽器在排隊，不是資料庫；真實活動每支手機各有自己的連線，所以改用一次一筆的短連線（REST）來量
+const mkP=name=>{const app=F.initializeApp(cfg,name);const auth=F.initializeAuth(app,{persistence:F.browserLocalPersistence});const X={app,auth,uid:null,name};apps.push(X);return X};
+const loginP=X=>new Promise((res,rej)=>{let first=true;const un=F.onAuthStateChanged(X.auth,async u=>{if(!first)return;first=false;try{un()}catch(e){}
+  try{if(!u){const c=await F.signInAnonymously(X.auth);u=c.user}X.uid=u.uid;X.tok=await u.getIdToken();res(X.uid)}catch(e){rej(e)}},rej)});
+let BASE='',DOCS='';
+const val=v=>v===null?{nullValue:null}:typeof v==='string'?{stringValue:v}:typeof v==='number'?{integerValue:String(Math.round(v))}:{mapValue:{fields:flds(v)}};
+const flds=o=>{const f={};for(const k in o)f[k]=val(o[k]);return f};
+const nest=(path,v)=>path.split('.').reduceRight((acc,k)=>({[k]:acc}),v);
+const setW=(p,o)=>({update:{name:DOCS+p,fields:flds(o)}});
+const updW=(p,path,v)=>({update:{name:DOCS+p,fields:flds(nest(path,v))},updateMask:{fieldPaths:[path]},currentDocument:{exists:true}});
+async function rest(X,url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:Object.assign({Authorization:'Bearer '+X.tok},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+  if(r.ok)return r.json();let j={};try{j=await r.json()}catch(e){}const st=(j.error&&j.error.status)||('http-'+r.status);
+  throw Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{code:st==='PERMISSION_DENIED'?'permission-denied':st.toLowerCase()})}
+const commit=(X,writes)=>rest(X,BASE+':commit',{writes});
 const mk=(name,persist)=>{const app=F.initializeApp(cfg,name);const auth=F.initializeAuth(app,{persistence:persist?F.browserLocalPersistence:F.inMemoryPersistence});const db=F.initializeFirestore(app,{});const X={app,auth,db,uid:null,name};apps.push(X);return X};
 // 沿用上次的匿名帳號；沒有才新建（避免每次重跑都新增帳號）
 const login=X=>new Promise((res,rej)=>{let first=true;const un=F.onAuthStateChanged(X.auth,async u=>{if(!first)return;first=false;try{un()}catch(e){}
@@ -121,7 +136,7 @@ async function wipe(A){
   return rows.length;
 }
 function busy(on){$('#go').disabled=on;$('#clean').disabled=on}
-function ready(){cfg=window.RALLY_FB;F=window.FB;if(!F||!cfg){$('#sum').textContent=!cfg?'找不到 config.js':'找不到 fb.js';$('#sum').className='bad';return false}return true}
+function ready(){cfg=window.RALLY_FB;F=window.FB;if(cfg){DOCS='projects/'+cfg.projectId+'/databases/(default)/documents/';BASE='https://firestore.googleapis.com/v1/'+DOCS.slice(0,-1)}if(!F||!cfg){$('#sum').textContent=!cfg?'找不到 config.js':'找不到 fb.js';$('#sum').className='bad';return false}return true}
 
 $('#clean').onclick=async()=>{if(!ready())return;busy(true);$('#sum').className='';$('#sum').textContent='清除中…';
   try{const A=admin();const X=await A;const n=await wipe(X);await F.deleteDoc(d(X,'staff',X.uid));$('#sum').textContent='已清除 '+n+' 本測試護照';$('#sum').className='ok'}
@@ -149,8 +164,8 @@ $('#go').onclick=async()=>{
         if(!o.join)o.join=Date.now();if(!o.full&&Object.keys(v.badges||{}).length===3)o.full=Date.now();if(!o.red&&v.redeemed)o.red=Date.now()});if(first){first=false;res()}},rej)});
 
     // ---- 2. N 位參加者登入 ----
-    const P=Array.from({length:N},(_,i)=>mk('stress'+i,true));
-    const r1=await phase('匿名登入（'+N+' 人）',P,X=>login(X),{limit:10,slow:4000});
+    const P=Array.from({length:N},(_,i)=>mkP('stress'+i));
+    const r1=await phase('匿名登入（'+N+' 人）',P,X=>loginP(X),{limit:10,slow:4000});
     const live=P.filter(X=>X.uid);
     if(!live.length)throw new Error('沒有任何測試身分登入成功，無法繼續。請確認 Authentication 已啟用「匿名」，或一小時後再試。');
     if(r1.fails)note('登入失敗的身分','有 '+r1.fails+' 個沒登入成功，後面只用 '+live.length+' 人測試','warn');
@@ -159,30 +174,29 @@ $('#go').onclick=async()=>{
     const used=new Set();const rnd4=()=>{let v;do{v=String(1000+Math.floor(Math.random()*9000))}while(used.has(v));used.add(v);return v};
     let retries=0;
     await phase('同時領護照',live,async X=>{const i=P.indexOf(X),nm='壓測'+String(i+1).padStart(2,'0'),ck=COHORT+'｜'+nm+'-'+tag;
-      for(let t=0;;t++){const pid=rnd4(),b=F.writeBatch(X.db);
-        b.set(d(X,'priv',pid),{owner:X.uid,rec:String(1000+Math.floor(Math.random()*9000))});
-        b.set(d(X,'players',pid),{owner:X.uid,name:nm,cohort:COHORT,ck,badges:{},entered:{},redeemed:null,at:Date.now()});
-        b.set(d(X,'claims',ck),{pid});
-        try{await b.commit();X.pid=pid;pidOf[pid]=X;break}catch(e){if(code(e)==='permission-denied'&&t<3){retries++;continue}throw e}}
-      // 和真的手機一樣，領到後持續監聽自己的護照
-      X.snaps=0;X.un=F.onSnapshot(d(X,'players',X.pid),()=>{X.snaps++},()=>{})},{jitter:1500});
+      for(let t=0;;t++){const pid=rnd4();
+        try{await commit(X,[setW('priv/'+pid,{owner:X.uid,rec:String(1000+Math.floor(Math.random()*9000))}),
+            setW('players/'+pid,{owner:X.uid,name:nm,cohort:COHORT,ck,badges:{},entered:{},redeemed:null,at:Date.now()}),
+            setW('claims/'+ck,{pid})]);X.pid=pid;pidOf[pid]=X;break}catch(e){if(code(e)==='permission-denied'&&t<3){retries++;continue}throw e}}},{jitter:1500});
     if(retries)note('護照號碼重複而重試','共 '+retries+' 次（和既有護照撞號，屬正常）');
     const pl=live.filter(X=>X.pid);
     if(!pl.length)throw new Error('沒有任何測試身分領到護照，無法繼續。');
 
     // ---- 4. 三個攤位：同時輸入挑戰碼、同時拿徽章、同時刷成績 ----
     const NAME={golf:'高球會',tao:'桃園幫',dragon:'創友一條龍'};
+    await phase('錯的挑戰碼會被擋下（抽 5 人）',pl.slice(0,5),async X=>{const w=cur('golf')==='0000'?'1111':'0000';if(Object.values(codes.golf).includes(w))return;
+      try{await commit(X,[updW('players/'+X.pid,'entered.golf',{t:w,at:Date.now()})])}catch(e){if(code(e)==='permission-denied')return;throw e}throw Object.assign(new Error('應該被擋下卻成功了'),{code:'not-denied'})});
     for(const k of KEYS){
-      await phase(NAME[k]+'：同時輸入挑戰碼',pl,X=>F.updateDoc(d(X,'players',X.pid),{['entered.'+k]:{t:cur(k),at:Date.now()}}),{jitter:1500});
-      await phase(NAME[k]+'：同時拿徽章',pl,async X=>{await F.updateDoc(d(X,'players',X.pid),{['badges.'+k]:hm()});if(k==='dragon')X.fullAt=Date.now()},{jitter:1500});
+      await phase(NAME[k]+'：同時輸入挑戰碼',pl,X=>commit(X,[updW('players/'+X.pid,'entered.'+k,{t:cur(k),at:Date.now()})]),{jitter:1500});
+      await phase(NAME[k]+'：同時拿徽章',pl,async X=>{await commit(X,[updW('players/'+X.pid,'badges.'+k,hm())]);if(k==='dragon')X.fullAt=Date.now()},{jitter:1500});
     }
-    await phase('同時刷新小遊戲成績（每人 3 次）',pl,async X=>{for(const k of KEYS)await F.updateDoc(d(X,'players',X.pid),{['best.'+k]:1+Math.floor(Math.random()*20)})},{jitter:1500,slow:5000});
+    await phase('同時刷新小遊戲成績（每人 3 次）',pl,async X=>{for(const k of KEYS)await commit(X,[updW('players/'+X.pid,'best.'+k,1+Math.floor(Math.random()*20))])},{jitter:1500,slow:5000});
 
     // ---- 5. 排行榜快照：模擬 200 人的大小，工作人員發布、所有人同時讀 ----
     {const arr=[];for(let i=0;i<200;i++)arr.push([String(1000+i),'測試員'+i,'創'+(1+i%14),{golf:'18:01',tao:'18:02',dragon:'18:03'},0,Date.now(),{golf:12,tao:9,dragon:7},0,0]);
       const j=JSON.stringify(arr);
       await phase('工作人員發布排行榜快照（200 人份，'+Math.round(j.length/1024)+' KB）',[1],()=>F.setDoc(d(A,'pub','stress'),{t:Date.now(),n:200,j}));
-      await phase('所有人同時讀排行榜',pl,X=>F.getDocFromServer(d(X,'pub','stress')),{jitter:800})}
+      await phase('所有人同時讀排行榜',pl,async X=>{const r=await rest(X,BASE+'/pub/stress');if(!r.fields||!r.fields.j)throw Object.assign(new Error('讀到的快照是空的'),{code:'empty'})},{jitter:800})}
 
     // ---- 6. 工作人員畫面有沒有即時收到 ----
     {const lastFull=Math.max(...pl.map(X=>X.fullAt||0));let waited=0;
@@ -200,9 +214,6 @@ $('#go').onclick=async()=>{
       if(okPin){await phase('兌換台連續兌換（兩台同時）',pl,X=>F.updateDoc(d(C,'players',X.pid),{redeemed:hm(),redeemedBy:C.uid}),{limit:2});
         await phase('重複兌換會被擋下（抽 5 本）',pl.slice(0,5),async X=>{try{await F.updateDoc(d(C,'players',X.pid),{redeemed:hm(),redeemedBy:C.uid})}catch(e){if(code(e)==='permission-denied')return;throw e}throw Object.assign(new Error('應該被擋下卻成功了'),{code:'not-denied'})},{limit:2})}}
     else note('兌換台','沒有填兌換台 PIN，略過兌換測試','warn');
-
-    // ---- 8. 參加者自己的即時更新 ----
-    {const few=pl.filter(X=>(X.snaps||0)<3).length;note('參加者手機即時更新',few?'有 '+few+' 支手機收到的更新次數偏少':'每支手機都持續收到自己護照的更新（平均 '+Math.round(pl.reduce((a,X)=>a+(X.snaps||0),0)/pl.length)+' 次）',few?'warn':'ok')}
 
     // ---- 9. 清除 ----
     now('清除測試資料…');
