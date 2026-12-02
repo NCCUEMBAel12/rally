@@ -152,7 +152,10 @@ main[data-club="dragon"] .btn:not(.ghost){background:#F2B705;border-color:#F2B70
 .vf{aspect-ratio:4/3;width:100%;max-width:100%;border-radius:14px;background:#0F1517;display:grid;place-items:center;position:relative;overflow:hidden}
 .vf .box{width:58%;aspect-ratio:1;border:2px solid rgb(255 255 255 / .7);border-radius:12px}
 .vf .scanline{position:absolute;left:21%;right:21%;height:2px;background:#5DBB84;top:20%;animation:scan 2s ease-in-out infinite alternate}
-.vf .cap{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#C9D2CE;font-size:14px}
+.vf .cap{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#C9D2CE;font-size:14px;text-shadow:0 1px 3px #000}
+.vf .camslot{position:absolute;inset:0}.vf .camslot video{width:100%;height:100%;object-fit:cover;display:block}
+.vf .box,.vf .scanline,.vf .cap{z-index:1}
+.vf .camoff{display:grid;gap:14px;justify-items:center;padding:18px;color:#C9D2CE;font-size:16px;text-align:center}.vf .camoff .btn{width:auto;padding-inline:22px;min-height:50px}
 @keyframes scan{to{top:78%}}
 .vres{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;animation:fade .2s both}
 .vres.ok{background:var(--ok);color:#fff}.vres.bad{background:var(--bad);color:#fff}
@@ -913,6 +916,7 @@ let ticker=null;function clearTick(){if(game&&game.qt)clearTimeout(game.qt);if(t
 
 /* ---------------- render root ---------------- */
 function render(){
+  if(typeof cam!=='undefined'&&cam.on&&role!=='redeem')camStop();
   if(FIRE){if(role==='player'&&!me())role='onboard';if(role==='host'&&fx.ready&&fx.gateK!==S.hostStation)fireGate(S.hostStation);if(role==='host'||role==='screen'||(role==='player'&&ptab==='battle'&&!game))firePub()}
   syncScreenOpt();if(role==='screen'&&!screenOn()){role='admin';const rs=document.querySelector('option[value="cadre"]').closest('select');if(rs)rs.value='admin'}
   renderSw();syncWake();
@@ -1856,18 +1860,52 @@ function rCadre(){
   main.querySelectorAll('[data-lid]').forEach(b=>b.onclick=()=>{const l=S.leads.find(x=>x.id===b.dataset.lid);if(l){l.st=b.dataset.st;save();toast(`${l.name}：${lstName(l.st)}`);
     const a=S.leads.filter(x=>x.club===k);if(a.every(x=>(x.st||'todo')!=='todo'))confetti([BADGE[k].bg,BADGE[k].ring,'#ffffff'],80,false);render()}});
 }
+/* 兌換台：相機掃描（可選）。參加者護照上的兌換 QR 內容就是 4 位數兌換號碼，掃到就直接兌換；掃不到隨時可改用點名字或輸入號碼 */
+var cam={on:false,stream:null,v:null,t:0,last:'',lastAt:0,warnAt:0,busy:false,det:null,cv:null};
+function camStop(){cam.on=false;clearTimeout(cam.t);if(cam.stream){cam.stream.getTracks().forEach(x=>x.stop());cam.stream=null}if(cam.v){cam.v.srcObject=null;cam.v.remove()}}
+function camLib(){return new Promise((res,rej)=>{if(window.jsQR)return res();const el=document.createElement('script');el.src='vendor/jsQR.js';el.onload=()=>res();el.onerror=()=>rej(new Error('jsQR'));document.head.appendChild(el)})}
+async function camStart(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('這個瀏覽器不能開相機，請改用點名字或輸入號碼');return}
+  try{
+    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    cam.det=null;if('BarcodeDetector' in window){try{cam.det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+    if(!cam.det)await camLib();
+    if(!cam.v){cam.v=document.createElement('video');cam.v.setAttribute('playsinline','');cam.v.muted=true;cam.v.autoplay=true;cam.v.id='rcam'}
+    cam.v.srcObject=cam.stream;cam.on=true;stab.manual=true;render();
+  }catch(e){console.warn('[rally] camera',e);camStop();toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'沒有相機權限：請在瀏覽器允許相機，或改用點名字':'相機打不開，請改用點名字或輸入號碼');if(role==='redeem')render()}
+}
+function camAttach(onCode){ // 每次重畫後把同一個相機畫面放回去，再繼續找 QR
+  const slot=$('#rcamslot');if(!slot||!cam.on||!cam.v)return;slot.appendChild(cam.v);cam.v.play().catch(()=>{});
+  clearTimeout(cam.t);
+  const loop=async()=>{
+    if(!cam.on||role!=='redeem'||!document.body.contains(cam.v))return;
+    const v=cam.v;let txt='';
+    if(v.readyState>=2&&v.videoWidth&&!cam.busy){cam.busy=true;
+      try{
+        if(cam.det){const r=await cam.det.detect(v);if(r&&r[0])txt=r[0].rawValue||''}
+        else if(window.jsQR){const w=v.videoWidth,h=v.videoHeight,k=Math.min(1,720/Math.max(w,h)),cw=Math.round(w*k),ch=Math.round(h*k),c=cam.cv||(cam.cv=document.createElement('canvas'));c.width=cw;c.height=ch;
+          const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,cw,ch);const r=jsQR(x.getImageData(0,0,cw,ch).data,cw,ch,{inversionAttempts:'dontInvert'});if(r)txt=r.data||''}
+      }catch(e){}
+      cam.busy=false}
+    if(txt){const m=/^\s*(\d{1,4})\s*$/.exec(txt);
+      if(m){if(!(m[1]===cam.last&&Date.now()-cam.lastAt<20000)){ // 同一個號碼 20 秒內不重複判定，免得剛兌換完又跳「已兌換過」
+        cam.last=m[1];cam.lastAt=Date.now();onCode(m[1]);return}}
+      else if(Date.now()-cam.warnAt>3000){cam.warnAt=Date.now();toast('這不是兌換 QR，請參加者打開「我的護照」')}}
+    cam.t=setTimeout(loop,140)};
+  cam.t=setTimeout(loop,140);
+}
 let verdictTimer=null;
 function rRedeem(){
   const redeemedN=redCount(),v=lastVerdict,left=giftTotal()-redeemedN,log=S.redeemLog.slice(0,3);
   main.innerHTML=`<div class="stack">
-   ${roleBar('兌換台','掃兌換 QR、發禮物')}
+   ${roleBar('兌換台',FIRE?'點名字、輸入號碼或掃描，發小禮':'掃兌換 QR、發禮物')}
    <div class="panel stack" style="gap:8px"><div class="who"><div><div class="lbl">剩餘禮物</div><div class="kpi"><span class="n">${left}</span> 份</div></div><span class="muted mono">已兌 ${redeemedN} / ${giftTotal()}</span></div>
     <div class="countdown" style="height:8px"><div style="width:${Math.max(0,left)/giftTotal()*100}%;background:${left<20?'var(--bad)':'var(--gold)'};transition:none"></div></div>
     ${left<=0?'<div style="color:var(--bad);font-weight:700">禮物已發完，請通知主辦</div>':left<20?'<div style="color:var(--bad);font-weight:700">禮物快發完了，請通知主辦</div>':''}</div>
-   <div class="vf" id="rvf">${v?`<div class="vres ${v.ok?'ok':'bad'}"><b>${v.h}</b>${v.lucky?'<span class="luck" style="font-size:18px">幸運兒・請加發加碼禮</span>':''}<span>${v.m}</span>${v.say?`<em>可以說：「${v.say}」</em>`:''}<small>3 秒後繼續掃描</small></div>`:(FIRE?'<div class="cap" style="position:static;padding:26px 14px;font-size:16px">輸入參加者護照上的兌換號碼，或在下方點名字</div>':'<div class="box"></div><div class="scanline"></div><div class="cap">相機掃描中，對準參加者護照頁的兌換 QR</div>')}</div>
+   <div class="vf" id="rvf">${v?`<div class="vres ${v.ok?'ok':'bad'}"><b>${v.h}</b>${v.lucky?'<span class="luck" style="font-size:18px">幸運兒・請加發加碼禮</span>':''}<span>${v.m}</span>${v.say?`<em>可以說：「${v.say}」</em>`:''}<small>${FIRE&&!cam.on?'3 秒後回到待命':'3 秒後繼續掃描'}</small></div>`:(FIRE?(cam.on?'<div id="rcamslot" class="camslot"></div><div class="box"></div><div class="scanline"></div><div class="cap">對準參加者護照上的兌換 QR</div>':'<div class="camoff"><div>在下方點名字或輸入兌換號碼</div><button class="btn" id="camon">開相機掃描兌換 QR</button></div>'):'<div class="box"></div><div class="scanline"></div><div class="cap">相機掃描中，對準參加者護照頁的兌換 QR</div>')}</div>
    <div class="panel stack">
-    <button class="fold" id="mf">掃不到？手動輸入號碼<span>${stab.manual?'收合':'展開 ›'}</span></button>
-    ${stab.manual?`<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="text" id="rc" class="mono" inputmode="numeric" placeholder="例如 001" aria-label="兌換號碼" style="font-size:22px;letter-spacing:.1em"><button class="btn" id="rb" style="width:auto">兌換</button></div>`:''}
+    ${FIRE&&cam.on?'<button class="small-btn" id="camoff" style="justify-self:start">關閉相機</button>':''}<button class="fold" id="mf">${FIRE?'輸入兌換號碼':'掃不到？手動輸入號碼'}<span>${stab.manual?'收合':'展開 ›'}</span></button>
+    ${stab.manual?`<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="text" id="rc" class="mono" inputmode="numeric" placeholder="${FIRE?'例如 2403':'例如 001'}" aria-label="兌換號碼" style="font-size:22px;letter-spacing:.1em"><button class="btn" id="rb" style="width:auto">兌換</button></div>`:''}
    </div>
    ${log.length?`<div class="panel stack" style="gap:6px"><div class="lbl">剛剛兌換（發錯時核對用）</div>${log.map(l=>`<div class="who" style="font-size:16px"><span><b class="mono">${l.no}</b>　${l.name}</span><span class="mono muted">${l.t}</span></div>`).join('')}</div>`:''}
    <div class="lbl">${FIRE?'集滿待領・點名字即可兌換':'原型：模擬掃到這些參加者的 QR'}</div>
@@ -1877,6 +1915,9 @@ function rRedeem(){
   $('#mf').onclick=()=>{stab.manual=!stab.manual;render()};
   if($('#rb')){$('#rb').onclick=()=>go($('#rc').value);$('#rc').onkeydown=e=>{if(e.key==='Enter')go($('#rc').value)}}
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(b.dataset.c));
+  if($('#camon'))$('#camon').onclick=()=>camStart();
+  if($('#camoff'))$('#camoff').onclick=()=>{camStop();render()};
+  if(cam.on&&!lastVerdict)camAttach(go);
 }
 function verify(code){
   const d=(code.match(/\d+/)||[''])[0];
