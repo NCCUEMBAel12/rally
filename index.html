@@ -511,12 +511,8 @@ details.selfill summary{font-size:15px}
 .bonus button i{font-style:normal;opacity:.5}
 .plinks{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 details.more{border:1.5px dashed var(--line,#D8D2C4);border-radius:14px;padding:0 12px}
-/* 報名頁的封面卡已經有會徽和「社團巡禮」大標：上方標題列不重複顯示 */
-.app:has(main .cover) header{display:none}.app:has(main .cover) main{padding-top:max(14px,env(safe-area-inset-top,0px))}
 /* 關主畫面：整頁社團色滿版，吉祥物放大 */
-body.hostbg{background:var(--hb)}body.hostbg header{display:none}body.hostbg main{padding-top:max(12px,env(safe-area-inset-top,0px))}
-body.hostbg details.more{background:rgb(255 255 255 / .94);border:0;padding-bottom:2px}body.hostbg details.more[open]{padding-bottom:12px}
-body.hostbg #swbar{padding-top:10px}
+.hblock{background:var(--hb);border-radius:22px;padding:16px 12px 12px;display:flex;flex-direction:column;gap:12px}.hblock .panel{border:0}
 .htitle{text-align:center;color:var(--hf);font-size:13px;font-weight:500;letter-spacing:.12em;line-height:1.3;opacity:.95}.htitle b{display:block;font-family:var(--f-display);font-size:24px;font-weight:700;letter-spacing:.06em}
 .hhero{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--hf);padding:2px 0}
 .hhero img{height:min(176px,22dvh);width:auto;flex:none;filter:drop-shadow(0 0 10px rgb(255 255 255 / .85)) drop-shadow(0 6px 8px rgb(0 0 0 / .22))}
@@ -957,7 +953,6 @@ let ticker=null;function clearTick(){if(game&&game.qt)clearTimeout(game.qt);if(t
 /* ---------------- render root ---------------- */
 function render(){
   if(typeof cam!=='undefined'&&cam.on&&role!=='redeem')camStop();
-  {const hb=FIRE&&role==='host'&&BADGE[S.hostStation];document.body.classList.toggle('hostbg',!!hb);if(hb){document.body.style.setProperty('--hb',hb.bg);document.body.style.setProperty('--hf',S.hostStation==='dragon'?'#3A2400':'#fff')}}
   if(FIRE){if(role==='player'&&!me())role='onboard';if(role==='host'&&fx.ready&&fx.gateK!==S.hostStation)fireGate(S.hostStation);if(role==='host'||role==='screen'||(role==='player'&&!game&&['passport','stations','battle'].includes(ptab)))firePub()}
   syncScreenOpt();if(role==='screen'&&!screenOn()){role='admin';const rs=document.querySelector('option[value="cadre"]').closest('select');if(rs)rs.value='admin'}
   renderSw();syncWake();updateNet();
@@ -1469,7 +1464,7 @@ const cohortOpts=sel=>'<option value="">請選擇屆別</option>'+COHORTS.map(c=
 function rOnboard(){
   const pre=ob.station==='pre', // 活動當天、開放時間前可以提早報名（不是前幾天）
   s=ST[pre?'golf':ob.station],err=ob.err?`<div class="err">${ob.err}</div>`:'';
-  const cover=`<div class="cover"><span class="emb" aria-hidden="true"></span><div class="lbl" style="color:inherit;opacity:.75">創友會會員大會暨理事長交接典禮</div><div class="cover-t" style="font-size:36px">社團巡禮</div><div class="muted" style="color:inherit;opacity:.75;font-size:15px">三個社團、三枚徽章，集滿換限量小禮，送完為止<br>活動時間 ${startHM()}–${endHM()}</div>
+  const cover=`<div class="cover"><div class="lbl" style="color:inherit;opacity:.75">創友會會員大會暨理事長交接典禮</div><div class="cover-t" style="font-size:25px;letter-spacing:.02em;line-height:1.3">三個社團、三枚徽章<br>集滿換限量小禮</div><div class="muted" style="color:inherit;opacity:.75;font-size:15px">送完為止・活動時間 ${startHM()}–${endHM()}</div>
     <img class="banner" src="${BANNER}" alt="三個社團的吉祥物：高球會老鷹、桃園幫桃子、創友一條龍小龍"></div>`;
   const demo=FIRE?'':`<div class="lbl">預覽：切換進入方式</div><div class="chips"><button class="small-btn" data-s="pre" ${pre?'style="border-color:var(--ink);font-weight:700"':''}>當天提早領</button>${KEYS.map(k=>`<button class="small-btn" data-s="${k}" ${k===ob.station?'style="border-color:var(--ink);font-weight:700"':''}>${ST[k].name}</button>`).join('')}</div>`;
   if(!joinOpen()){ // 還沒開放報名：只顯示預告，工作人員照常登入
@@ -1599,10 +1594,10 @@ function rHost(){
   const k=S.hostStation,s=ST[k],mode=k==='golf'&&puttOn()&&stab.host==='scan'?'scan':'qr';
   const pend=Object.entries(S.pending).filter(([t,v])=>v.k===k);
   main.innerHTML=`<div class="stack">
-   ${FIRE?`<div class="hhero"><img src="${FULL[k]}" alt="${s.name}吉祥物"><div><small>這裡是</small><b style="white-space:nowrap${s.name.length>3?';font-size:clamp(30px,9.6vw,46px)':''}">${s.name}</b><span>過關拿徽章</span></div></div>`:roleBar('關主・'+s.name,k==='golf'&&puttOn()?'出示 QR、確認推桿有沒有進':(FIRE?'把挑戰碼給參加者看就好':'出示 QR 給參加者掃就好'),BADGE[k].bg,k)}
+   ${FIRE?`<div class="hblock" style="--hb:${BADGE[k].bg};--hf:${k==='dragon'?'#3A2400':'#fff'}"><div class="hhero"><img src="${FULL[k]}" alt="${s.name}吉祥物"><div><small>這裡是</small><b style="white-space:nowrap${s.name.length>3?';font-size:clamp(30px,9.6vw,46px)':''}">${s.name}</b><span>過關拿徽章</span></div></div>`:roleBar('關主・'+s.name,k==='golf'&&puttOn()?'出示 QR、確認推桿有沒有進':(FIRE?'把挑戰碼給參加者看就好':'出示 QR 給參加者掃就好'),BADGE[k].bg,k)}
    ${k==='golf'&&puttOn()?`<div class="subtabs" style="margin:0">${[['qr','攤位 QR'],['scan','推桿確認'+(pend.length?`（${pend.length}）`:'')]].map(([m,l])=>`<button aria-selected="${m===mode}" data-hm="${m}">${l}</button>`).join('')}</div>`:''}
    ${FIRE&&giftLeft()<=30?`<div class="err" style="font-weight:700;font-size:16px">${giftLeft()<=0?'小禮已送完。請告訴參加者：仍可集章、玩小遊戲，但沒有小禮了。':`小禮只剩 ${giftLeft()} 份${giftWait()?`，已有 ${giftWait()} 人集滿待領`:''}。請提醒參加者：現在才開始可能領不到。`}</div>`:''}
-   <div class="panel stack" style="--c:${s.c}" id="hp"></div>
+   <div class="panel stack" style="--c:${s.c}" id="hp"></div>${FIRE?'</div>':''}
    <details class="more" id="hmore" ${stab.hostMore?'open':''}><summary>關主自己看：本關人數、人氣排名</summary><div class="stack" style="margin-top:10px">
    ${heatCard(k)}
    <div class="panel who"><div><div class="lbl">想加入本社</div><div style="font-weight:700;font-size:19px">${S.leads.filter(l=>l.club===k).length} 人留下 LINE</div></div><span class="muted" style="font-size:14px">名單在「社團幹部」</span></div>
