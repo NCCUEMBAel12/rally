@@ -299,6 +299,9 @@ th{font-weight:500;color:var(--muted);font-size:14px}
 .sw-green i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#12301F}
 .sw-green i::after{content:"";position:absolute;left:3.5px;bottom:4px;width:2px;height:26px;background:#fff;border-radius:1px;box-shadow:0 0 0 .5px rgb(0 0 0 / .15)}
 .sw-green i::before{content:"";position:absolute;left:5.5px;bottom:17px;width:0;height:0;border-left:14px solid #D9363E;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
+.sw-green.w2 i::before{border-left-width:19px}
+.sw-green.wl i::before{left:-10.5px;border-left:0;border-right:14px solid #D9363E}.sw-green.wl.w2 i::before{left:-15.5px;border-right-width:19px}
+.sw-green.w0 i::before{left:5.5px;bottom:12px;border-left:5px solid #D9363E;border-right:0;border-top:2px solid transparent;border-bottom:14px solid transparent}
 .sw-me{position:absolute;left:8px;bottom:6px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0 / .25)}
 .sw-me.hit{animation:swhit .5s}
 @keyframes swhit{30%{transform:rotate(-16deg) scale(1.08)}60%{transform:rotate(10deg)}}
@@ -1291,7 +1294,7 @@ function gSwing(){
   const setup=()=>{const c=SWING[shot],lo=30+Math.random()*(52-c.w);zone={lo,hi:lo+c.w,mid:lo+c.w/2};pw=0;fc=0;ph='arc';hold=false;club();needle();
     const [x1,y1]=P(zone.lo,R),[x2,y2]=P(zone.hi,R);$('#sarc').setAttribute('d',`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`);
     wind=WN[shot];fz0=-wind*.16;$('#sfz').style.width=(c.ft*100)+'%';$('#sfz').style.left=(50+fz0*50-c.ft*50)+'%';
-    $('#swd').innerHTML=wind?`風往${wind>0?'右':'左'}吹 <b>${Math.abs(wind)}</b> 級 ${(wind>0?'→':'←').repeat(Math.abs(wind))}`:'無風';$('#swd').classList.toggle('on',!!wind);$('#sace').hidden=true;
+    $('#swd').innerHTML=wind?`風往${wind>0?'右':'左'}吹 <b>${Math.abs(wind)}</b> 級 ${(wind>0?'→':'←').repeat(Math.abs(wind))}`:'無風';$('#swd').classList.toggle('on',!!wind);{const gn0=$('#sgn');gn0.classList.toggle('wl',wind<0);gn0.classList.toggle('w0',!wind);gn0.classList.toggle('w2',Math.abs(wind)>1)} // 旗子跟著風向飄：無風垂下、風大飄得長$('#sace').hidden=true;
     gx=GXS[shot];gy=56-(zone.mid-42)/28*34;const gn=$('#sgn'),sh=GSH[shot];gn.style.left=gx+'%';gn.style.top=gy+'%';gn.style.borderRadius=sh[0];gn.style.width=sh[2]+'px';gn.style.height=sh[3]+'px';gn.style.margin=`${-sh[3]/2}px 0 0 ${-sh[2]/2}px`;gn.style.transform=`rotate(${sh[1]}deg)`;gn.firstElementChild.style.transform=`rotate(${-sh[1]}deg)`;
     const b=$('#sball');b.className='sw-ball';b.style.transition='none';b.style.left=gx+'%';b.style.top='88%';
     $('#gba').classList.add('on');$('#gbf').classList.remove('on');$('#sgo').classList.remove('dn','go');
