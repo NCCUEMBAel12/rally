@@ -654,7 +654,7 @@ input[type=range]{accent-color:var(--gold);min-height:32px}
       <option value="cadre">社團幹部</option>
       <option value="screen">大螢幕・屆別應援團</option>
       <optgroup label="登入前畫面">
-        <option value="onboard">首次掃碼・報名</option>
+        <option value="onboard">首次掃碼・登入</option>
         <option value="staffLogin">工作人員登入</option>
       </optgroup>
     </select>
@@ -1013,7 +1013,7 @@ function rPassport(){
   else next=`<div class="next-h">${todo.length===1?"最後一關！過了就能領禮物":`再 ${todo.length} 關就能領禮物`}${leftChip()}</div>
      ${todo.length>=2?`<div class="go3 n${todo.length}">${todo.map(k=>`<button class="go" style="--c:${ST[k].c}" onclick="scan('${k}')"><div class="ic">${ico(k)}</div><div style="font-weight:700;font-size:15px">${ST[k].name}</div><span class="arrow">去挑戰 ›</span></button>`).join('')}</div>`:''}
      ${todo.length>=2?'':todo.map(k=>`<button class="go ${todo.length===1?'last':''}" style="--c:${ST[k].c}" onclick="scan('${k}')"><div class="ic">${ico(k)}</div><div style="min-width:0"><div style="font-weight:700">${ST[k].name}</div><div class="muted" style="font-size:14px">${MODES[k]?quizOf(k)[2]:ST[k].game}</div></div><span class="arrow">去挑戰 ›</span></button>`).join('')}
-     <div class="hint3" id="hint3">${S.startAt&&Date.now()<S.startAt?`已報名完成！${startHM()} 開放後，到攤位掃 QR Code 開始`:`<span class="steps3"><b>①</b>${FIRE?'到攤位輸入挑戰碼':'到攤位（試玩直接點上方）'}<i>→</i><b>②</b>答對 2 題拿徽章<i>→</i><b>③</b>集滿 3 枚到兌換台領小禮</span>`}</div>`;
+     <div class="hint3" id="hint3">${S.startAt&&Date.now()<S.startAt?`已登入完成！${startHM()} 開放後，到攤位掃 QR Code 開始`:`<span class="steps3"><b>①</b>${FIRE?'到攤位輸入挑戰碼':'到攤位（試玩直接點上方）'}<i>→</i><b>②</b>答對 2 題拿徽章<i>→</i><b>③</b>集滿 3 枚到兌換台領小禮</span>`}</div>`;
   main.innerHTML=`<div class="stack ppv">
    <div class="pp ${n===3?'done':''}">
     <div class="pp-hd"><b>集章卡<span>STAMP CARD</span></b><span>No. ${S.me}</span></div>
@@ -1457,38 +1457,38 @@ const normCohort=c=>{c=String(c||'').trim();if(/^\d+$/.test(c))c='創'+(+c);if(/
 function addRoster(c,n,manual){c=normCohort(c);n=String(n||'').trim();if(!c||!n)return 'bad';if(inRoster(c,n))return 'dup';roster().push({c,n,m:manual?1:0});return 'ok'}
 function importRoster(text){let ok=0,dup=0,bad=0;String(text||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const a=l.split(/[\t,，、\s]+/).filter(Boolean);if(a.length<2||/屆別|姓名/.test(l)){if(!/屆別|姓名/.test(l))bad++;return}const r=addRoster(a[0],a.slice(1).join(''));r==='ok'?ok++:r==='dup'?dup++:bad++});save();return{ok,dup,bad}}
 const SAMPLE_ROSTER='屆別\t姓名\n創12\t王大明\n創12\t林美玲\n創12\t陳志豪\n創12\t張雅婷\n創13\t李建宏\n創13\t黃淑芬\n創13\t吳宗翰\n創14\t志明\n創14\t劉怡君\n創14\t蔡承恩';
-function passHTML(id){return `<div class="stack" style="gap:8px"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><label for="${id}c">屆別<select class="f" id="${id}c">${cohortOpts('')}</select></label><label for="${id}n">姓名<input type="text" id="${id}n"></label></div><button class="btn ghost" id="${id}b">加入名冊</button><div class="muted" style="font-size:14px">當天臨時增加的人用這裡加進名冊，他就能在報名頁點到自己的名字。</div></div>`}
+function passHTML(id){return `<div class="stack" style="gap:8px"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><label for="${id}c">屆別<select class="f" id="${id}c">${cohortOpts('')}</select></label><label for="${id}n">姓名<input type="text" id="${id}n"></label></div><button class="btn ghost" id="${id}b">加入名冊</button><div class="muted" style="font-size:14px">當天臨時增加的人用這裡加進名冊，他就能在登入頁點到自己的名字。</div></div>`}
 function bindPass(id){const b=$('#'+id+'b');if(!b)return;b.onclick=()=>{const c=$('#'+id+'c').value,n=$('#'+id+'n').value.trim();if(!c){toast('請選擇屆別');$('#'+id+'c').focus();return}if(!n){toast('請填姓名');$('#'+id+'n').focus();return}
-  if(dupPlayer(c,n)){toast(`${c} ${n} 已經報名過，請用「找回我的集章紀錄」`);return}
+  if(dupPlayer(c,n)){toast(`${c} ${n} 已經登入過，請用「找回我的集章紀錄」`);return}
   const r=addRoster(c,n,1);save();toast(r==='dup'?`${c} ${n} 已在名冊裡`:`已加入 ${c} ${n}`);render()}}
 const cohortOpts=sel=>'<option value="">請選擇屆別</option>'+COHORTS.map(c=>`<option ${sel===c?'selected':''}>${c}</option>`).join('');
 function rOnboard(){
-  const pre=ob.station==='pre', // 活動當天、開放時間前可以提早報名（不是前幾天）
+  const pre=ob.station==='pre', // 活動當天、開放時間前可以提早登入（不是前幾天）
   s=ST[pre?'golf':ob.station],err=ob.err?`<div class="err">${ob.err}</div>`:'';
   const cover=`<div class="cover"><div class="lbl" style="color:inherit;opacity:.75">創友會會員大會暨理事長交接典禮</div><div class="cover-t" style="font-size:clamp(19px,5.9vw,25px);letter-spacing:0;line-height:1.3;white-space:nowrap"><span style="color:var(--golf)">高球會</span><span style="opacity:.3;font-weight:400">｜</span><span style="color:var(--tao)">桃園幫</span><span style="opacity:.3;font-weight:400">｜</span><span style="color:var(--dragon)">創友一條龍</span></div><div class="muted" style="color:inherit;opacity:.75;font-size:15px">社團巡禮—集滿三枚徽章換限量小禮<br>送完為止・活動時間 ${startHM()}–${endHM()}</div>
     <img class="banner" src="${BANNER}" alt="三個社團的吉祥物：高球會老鷹、桃園幫桃子、創友一條龍小龍"></div>`;
   const demo=FIRE?'':`<div class="lbl">預覽：切換進入方式</div><div class="chips"><button class="small-btn" data-s="pre" ${pre?'style="border-color:var(--ink);font-weight:700"':''}>當天提早領</button>${KEYS.map(k=>`<button class="small-btn" data-s="${k}" ${k===ob.station?'style="border-color:var(--ink);font-weight:700"':''}>${ST[k].name}</button>`).join('')}</div>`;
-  if(!joinOpen()){ // 還沒開放報名：只顯示預告，工作人員照常登入
+  if(!joinOpen()){ // 還沒開放登入：只顯示預告，工作人員照常登入
     main.innerHTML=`<div class="stack">${cover}
-     ${fx.metaLoaded?`<div class="panel stack" style="text-align:center"><div class="lbl" style="color:var(--gold)">尚未開放</div><h3>12/16 活動當天開放報名</h3>
-      <div class="muted" style="font-size:15px">當天再打開這個連結，點自己的名字就能報名，到攤位開始闖關。</div></div>`:`<div class="panel stack" style="text-align:center"><div class="muted" style="font-size:16px">連線中…</div></div>`}
+     ${fx.metaLoaded?`<div class="panel stack" style="text-align:center"><div class="lbl" style="color:var(--gold)">尚未開放</div><h3>12/16 活動當天開放登入</h3>
+      <div class="muted" style="font-size:15px">當天再打開這個連結，點自己的名字就能登入，到攤位開始闖關。</div></div>`:`<div class="panel stack" style="text-align:center"><div class="muted" style="font-size:16px">連線中…</div></div>`}
      <button class="stafflink" id="ostaff">工作人員登入</button></div>`;
     $('#ostaff').onclick=()=>{pin.v='';pin.err='';role='staffLogin';render()};return}
   if(ob.mode==='new'){
     // 有名冊：打字找名字，或選屆別後點名字；名單上沒有的人自己填
     const R=roster(),useR=R.length>0&&!ob.manual&&!ob.from,cl=c=>c==='師長'?'師長貴賓':c;
     const coverS=cover.replace(/<img class="banner"[^>]*>/,''); // 點名字的頁面不放大圖，姓名欄一打開就看得到
-    const head=pre?`<div><div class="lbl" style="color:var(--gold)">當天提早報名</div><h3>先報名，${startHM()} 開放後到攤位直接開玩</h3></div>`:`<div class="station" style="--c:${s.c};grid-template-columns:44px 1fr"><div class="ic" style="width:44px;height:44px">${ico(ob.station)}</div><div style="min-width:0"><div class="lbl">你掃描的是</div><h3>${s.name}${SUB(ob.station)}攤位</h3></div></div>`;
+    const head=pre?`<div><div class="lbl" style="color:var(--gold)">當天提早登入</div><h3>先登入，${startHM()} 開放後到攤位直接開玩</h3></div>`:`<div class="station" style="--c:${s.c};grid-template-columns:44px 1fr"><div class="ic" style="width:44px;height:44px">${ico(ob.station)}</div><div style="min-width:0"><div class="lbl">你掃描的是</div><h3>${s.name}${SUB(ob.station)}攤位</h3></div></div>`;
     const foot=`<button class="small-btn" id="orc">換了手機或瀏覽器？找回我的集章紀錄</button>
-     </div>${FIRE?`<div class="muted" style="font-size:14px;text-align:center">已經報名過？用同一支手機、同一個瀏覽器打開，就會直接回到我的集章。</div><button class="stafflink" id="ostaff">工作人員登入</button>`:''}${demo}</div>`;
+     </div>${FIRE?`<div class="muted" style="font-size:14px;text-align:center">已經登入過？用同一支手機、同一個瀏覽器打開，就會直接回到我的集章。</div><button class="stafflink" id="ostaff">工作人員登入</button>`:''}${demo}</div>`;
     const doJoin=(cohort,name)=>{
       if(!cohort){ob.err='請選擇屆別';return rOnboard()}
       if(!name){ob.err='請填姓名';return rOnboard()}
       if(FIRE){ob.c=cohort;ob.n=name;return fireJoin(cohort,name,pre)}
-      if(dupPlayer(cohort,name)){ob.err=`${cohort} ${name} 已經報名過了。換了手機或瀏覽器？請按下方「找回我的集章紀錄」。`;return rOnboard()}
+      if(dupPlayer(cohort,name)){ob.err=`${cohort} ${name} 已經登入過了。換了手機或瀏覽器？請按下方「找回我的集章紀錄」。`;return rOnboard()}
       const id='P'+String(Object.keys(S.players).length+1).padStart(3,'0'),rec=String(Math.floor(1000+Math.random()*9000));
       S.players[id]={name,cohort,rec,badges:{},redeemed:null,pre:pre?1:0};S.me=id;S.joined=1;save();ob.err='';ob.pick=null;
-      role='player';$('#role').value='player';if(pre){game=null;ptab='passport';render()}else scan(ob.station);toast('報名完成，找回碼 '+rec,5000)};
+      role='player';$('#role').value='player';if(pre){game=null;ptab='passport';render()}else scan(ob.station);toast('登入完成，找回碼 '+rec,5000)};
     if(useR&&ob.pick){
       main.innerHTML=`<div class="stack">${coverS}
        <div class="panel stack">
@@ -1502,11 +1502,11 @@ function rOnboard(){
       $('#oback').onclick=()=>{ob.pick=null;ob.err='';rOnboard()};
     }else if(useR){
       const cs=COHORTS.filter(c=>rosterHas(c)),cur=cs.includes(ob.pc)?ob.pc:'';
-      const nameBtn=(r,wide)=>{const got=dupPlayer(r.c,r.n);return `<button type="button" class="${got?'got':''}" data-pc="${escA(r.c)}" data-pn="${escA(r.n)}">${escA(r.n)}${got?'<small>已報名</small>':wide?`<small>${cl(r.c)}</small>`:''}</button>`};
+      const nameBtn=(r,wide)=>{const got=dupPlayer(r.c,r.n);return `<button type="button" class="${got?'got':''}" data-pc="${escA(r.c)}" data-pn="${escA(r.n)}">${escA(r.n)}${got?'<small>已登入</small>':wide?`<small>${cl(r.c)}</small>`:''}</button>`};
       main.innerHTML=`<div class="stack">${coverS}
        <div class="panel stack">
         ${head}
-        <div class="muted" style="font-size:15px">找到自己的名字點一下就能報名，不需要帳號密碼。</div>
+        <div class="muted" style="font-size:15px">找到自己的名字點一下就能登入，不需要帳號密碼。</div>
         <label for="oq">輸入姓名<input type="text" id="oq" autocomplete="off" placeholder="打一個字就會幫你找" value="${escA(ob.q||'')}"></label>
         <div class="names" id="osg"></div>
         <label for="opc">或選屆別，再點名字<select class="f" id="opc"><option value="">請選擇屆別</option>${cs.map(c=>`<option value="${c}" ${c===cur?'selected':''}>${cl(c)}（${R.filter(r=>r.c===c).length} 位）</option>`).join('')}</select></label>
@@ -1527,7 +1527,7 @@ function rOnboard(){
       main.innerHTML=`<div class="stack">${cover}
        <div class="panel stack">
         ${head}
-        ${ob.from?`<div class="muted" style="font-size:15px;color:var(--ok);font-weight:700">已帶入你的資料${ob.auto?'，正在報名…':''}</div>`:''}
+        ${ob.from?`<div class="muted" style="font-size:15px;color:var(--ok);font-weight:700">已帶入你的資料${ob.auto?'，正在登入…':''}</div>`:''}
         <div class="muted" style="font-size:15px">${R.length?'名單上沒有你的名字？':'第一次參加，'}填好屆別和姓名就能開始巡禮，不需要帳號密碼。集滿後，屆別和隱藏一個字的姓名（例如 黃Ｏ明）會顯示在現場螢幕。</div>
         <label for="oc">屆別<select class="f" id="oc">${cohortOpts(ob.c||'')}</select></label>
         <label for="on">姓名<input type="text" id="on" autocomplete="name" value="${escA(ob.n||'')}"></label>
@@ -1571,7 +1571,7 @@ function rStaffLogin(){
     ${pin.err?`<div class="err" style="text-align:center">${pin.err}</div>`:''}
     <div class="keypad">${['1','2','3','4','5','6','7','8','9','清除','0','⌫'].map(k=>`<button class="${k.length>1?'fn':''}" data-k="${k}">${k}</button>`).join('')}</div>
     ${FIRE?'<div class="muted" style="font-size:14px">關主和社團幹部用自己攤位的 PIN。輸入一次，這支手機就記住。</div>':`<div class="muted" style="font-size:14px">原型 PIN：高球會 ${pinOf('golf')}・桃園幫 ${pinOf('tao')}・創友一條龍 ${pinOf('dragon')}・兌換台 ${pinOf('redeem')}・管理後台 ${pinOf('admin')}。關主和社團幹部用自己攤位的 PIN。輸入一次，這支手機就記住。</div>`}
-    ${S.players[S.me]?`<button class="stafflink" id="slback">取消，回到我的集章</button>`:FIRE?'<button class="stafflink" id="slback">回到報名</button>':''}</div>`;
+    ${S.players[S.me]?`<button class="stafflink" id="slback">取消，回到我的集章</button>`:FIRE?'<button class="stafflink" id="slback">回到登入</button>':''}</div>`;
   if($('#slback'))$('#slback').onclick=goPlayer;
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{pin.role=b.dataset.r;pin.v='';pin.err='';rStaffLogin()});
   const ps=$('#ps');if(ps)ps.onchange=()=>pin.station=ps.value;
@@ -1797,7 +1797,7 @@ function rCard(){
 /* ---------------- big screen ---------------- */
 let screenIv=null,screenSig='';
 const maskName=n=>{const c=[...String(n).replace('（你）','')];return c.length<2?c.join(''):c.length===2?c[0]+'Ｏ':c[0]+'Ｏ'+c.slice(2).join('')}; // 黃小明 → 黃Ｏ明
-function cohortBoard(metric){ // metric: 'full' 集滿人數（預設）、'reg' 已報名人數
+function cohortBoard(metric){ // metric: 'full' 集滿人數（預設）、'reg' 已登入人數
   const reg=metric==='reg',m={...((reg?S.regByCohort:S.base.byCohort)||{})};
   Object.values(S.players).forEach(p=>{if(p.cohort&&(reg||cnt(p)===3))m[p.cohort]=(m[p.cohort]||0)+1});
   // 有名冊：各屆人數不同，改用「人數 ÷ 該屆名冊人數」的比例排名；名冊外的屆別（如嘉賓）排在最後，只顯示人數
@@ -1857,7 +1857,7 @@ function gameBoardHTML(k){
 const regOn=()=>!!S.regOn;
 const CYH_URL='https://alumni-site-1045151647279.asia-east1.run.app/events/093501da3c7342c9b063?v=2ami5u'; // 創友會系統 12/16 活動頁（預設值，後台可改）
 const cyhUrl=()=>''; // 12/16 改為紙本報到：不再顯示「前往創友會報到」
-const joinOpen=()=>!FIRE||!!S.joinOpen; // 正式版：管理後台打開「開放報名」之後才能領（試玩版不受限）
+const joinOpen=()=>!FIRE||!!S.joinOpen; // 正式版：管理後台打開「開放登入」之後才能領（試玩版不受限）
 const screenOn=()=>!!S.screenOn;
 const DEF_PINS={golf:'1101',tao:'1102',dragon:'1103',redeem:'2200',admin:'9900'}; // 原型預設 PIN：三個攤位各一組＋兌換台＋管理後台，管理後台可改
 const pinOf=k=>((S.pins||{})[k])||DEF_PINS[k];
@@ -1868,7 +1868,7 @@ function goStaff(e){if(e.r==='host'){S.hostStation=e.k;stab.hostSel=null;stab.ho
 function goPlayer(){role=S.players[S.me]?'player':'onboard';game=null;$('#role').value=role;render()}
 function renderSw(){const el=$('#swbar'),L=staffList(),show=L.length&&(S.players[S.me]||FIRE)&&(FIRE?['player','onboard','host','redeem','cadre','admin']:['player','host','redeem','cadre','admin']).includes(role)&&!(role==='player'&&game&&game.phase==='play');
   el.hidden=!show;document.body.classList.toggle('sw',!!show);if(!show){el.innerHTML='';return}
-  el.innerHTML=`<button aria-pressed="${role==='player'||role==='onboard'}" data-sw="p">${S.players[S.me]?'我的集章':'報名'}</button>`+L.map((e,i)=>`<button aria-pressed="${staffOn(e)}" data-sw="${i}">${staffLabel(e)}</button>`).join('')+`<button class="add" data-sw="add" aria-label="新增工作身分">＋</button>`;
+  el.innerHTML=`<button aria-pressed="${role==='player'||role==='onboard'}" data-sw="p">${S.players[S.me]?'我的集章':'參加者'}</button>`+L.map((e,i)=>`<button aria-pressed="${staffOn(e)}" data-sw="${i}">${staffLabel(e)}</button>`).join('')+`<button class="add" data-sw="add" aria-label="新增工作身分">＋</button>`;
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.sw;if(v==='p')goPlayer();else if(v==='add'){pin.v='';pin.err='';role='staffLogin';$('#role').value='staffLogin';render()}else goStaff(L[+v])});
   const on=el.querySelector('[aria-pressed="true"]');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'})}
 let wakeLk=null; // 關主模式螢幕恆亮（不支援或被拒就算了）
@@ -1878,7 +1878,7 @@ function syncScreenOpt(){const sel=document.querySelector('option[value="cadre"]
 function rBattle(){
   const p=me(),before=!!(S.startAt&&Date.now()<S.startAt),bt0=stab.bt||(before&&regOn()?'reg':'rank'),bt=bt0==='reg'&&!regOn()?'rank':bt0,reg=bt==='reg';
   const full=cohortBoard(),regs=cohortBoard('reg'),rows=reg?regs:full,total=full.reduce((t,x)=>t+x[1],0),regTotal=regs.reduce((t,x)=>t+x[1],0);
-  const max=rows.length?rows[0][1]:1,mine=p.cohort,mi=rows.findIndex(x=>x[0]===mine),done=cnt(p)===3,unit=reg?'報名':'集滿';
+  const max=rows.length?rows[0][1]:1,mine=p.cohort,mi=rows.findIndex(x=>x[0]===mine),done=cnt(p)===3,unit=reg?'登入':'集滿';
   const COL=['#D9A520','#1E5A43','#D9477C','#F2B705'];
   let line='';
   if(mine){
@@ -1890,16 +1890,16 @@ function rBattle(){
   let show=rows.slice(0,8).map((r,i)=>[r,i]);if(mi>=8)show.push([rows[mi],mi]);
   const bar=([r,i])=>{const c=r[0];return `<div class="sbar ${rateOn()?'rate':''} ${i?'':'lead'} ${c===mine?'me':''}" style="--w:${barW(r,max)}%;--col:${i?COL[1+(i-1)%3]:COL[0]};animation-delay:${Math.min(i,8)*60}ms"><span class="rk">${i+1}</span><span class="nm">${c}${barSub(r)}${c===mine?'<i class="you">你</i>':i?'':'<i>領先</i>'}</span><span class="tr"><span></span></span><span class="ct">${barCt(r)}</span></div>`};
   const feed=S.fullLog.slice(0,6),myReg=(regs.find(x=>x[0]===mine)||[0,0])[1];
-  const invite=`${mine||''}的同學們，創友會社團巡禮 ${startHM()} 開放！三個社團、三枚徽章，集滿換限量小禮，送完為止。${regOn()?`${mine||'我們'}目前 ${myReg} 人報到，`:''}一起來！\n\n點連結先報名，到攤位就能開始闖關 👇\n${window.RALLY_MODE==='fire'?PASSPORT_URL+'?openExternalBrowser=1#join':PASSPORT_URL}`;
+  const invite=`${mine||''}的同學們，創友會社團巡禮 ${startHM()} 開放！三個社團、三枚徽章，集滿換限量小禮，送完為止。${regOn()?`${mine||'我們'}目前 ${myReg} 人報到，`:''}一起來！\n\n點連結先登入，到攤位就能開始闖關 👇\n${window.RALLY_MODE==='fire'?PASSPORT_URL+'?openExternalBrowser=1#join':PASSPORT_URL}`;
   main.innerHTML=`<div class="stack">
-   <div class="scr-top" style="grid-template-columns:1fr auto;padding:18px 16px 12px;gap:10px"><div style="min-width:0"><h2 style="font-size:26px">屆別應援團</h2><div class="muted" style="font-size:14px" id="bt-cd"></div></div><div class="scr-kpi"><b style="font-size:46px">${reg?regTotal:total}</b><span style="font-size:14px">${reg?'人報名':'人集滿'}</span></div>
+   <div class="scr-top" style="grid-template-columns:1fr auto;padding:18px 16px 12px;gap:10px"><div style="min-width:0"><h2 style="font-size:26px">屆別應援團</h2><div class="muted" style="font-size:14px" id="bt-cd"></div></div><div class="scr-kpi"><b style="font-size:46px">${reg?regTotal:total}</b><span style="font-size:14px">${reg?'人登入':'人集滿'}</span></div>
      ${luckyLine()&&bt!=='game'?`<div class="luck" style="grid-column:1/-1;justify-self:start">${luckyLine()}</div>`:''}</div>
    ${mine&&bt!=='game'?`<div class="panel stack" style="gap:8px;border:2px solid var(--gold);background:#FFF9E8"><div style="font-weight:700;font-size:18px">${line}</div>
      ${done||before?'':`<button class="btn" onclick="ptab='passport';render()">我也去集滿，幫${mine} +1</button>`}
      <button class="small-btn" id="inv">複製邀請訊息，揪同屆一起來</button></div>`:''}
    <div class="subtabs st4" style="margin:0">${[['rank','集滿榜'],['reg','報到榜'],['feed','剛剛集滿'],['game','遊戲榜']].filter(x=>x[0]!=='reg'||regOn()).map(([v,n])=>`<button aria-selected="${v===bt}" data-bt="${v}">${n}</button>`).join('')}</div>
    ${bt==='game'?`<div class="chips">${KEYS.map(x=>`<button class="small-btn" data-gb="${x}" ${x===(stab.gb||'golf')?`style="border-color:var(--ink);font-weight:700"`:''}>${ST[x].name}</button>`).join('')}</div><div class="gbs">${gameBoardHTML(stab.gb||'golf')}</div><div class="muted" style="font-size:13px">${FIRE?'全場排名，約每分鐘更新一次':'原型為範例名單＋你的成績，正式版顯示全場即時排名'}</div>`:bt==='feed'?`<div class="scr-side" style="padding:8px 14px">${feed.length?feed.map(f=>`<div class="sfeed"><span class="medal" style="background:var(--gold);width:30px;height:30px;font-size:13px">${f.r}</span><span><b>${f.c}</b>　${maskName(f.n)}${f.lucky?'<span class="luck">幸運兒</span>':''}${f.ex?'<span class="ex">範例</span>':''}</span><span class="mono muted">${f.t}</span></div>`).join(''):'<div class="muted">等待第一位集滿的人</div>'}</div>`:
-     `<div class="scr-bars" style="padding:14px 12px">${show.length?show.map(bar).join(''):`<div class="muted">還沒有人${unit}，第一名會是哪一屆？</div>`}${rows.length>show.length?`<div class="muted" style="font-size:14px">另外 ${rows.length-show.length} 個屆別努力中</div>`:''}<div class="muted" style="font-size:13px">${rateOn()?(reg?'報到榜：各屆已報名人數 ÷ 該屆出席名單人數，比例高的排前面':'集滿榜：各屆集滿三章人數 ÷ 該屆出席名單人數，比例高的排前面'):(reg?'報到榜：各屆已報名的人數，當天提早報名就會開始累積':'集滿榜：各屆集滿三章的人數')}</div></div>`}
+     `<div class="scr-bars" style="padding:14px 12px">${show.length?show.map(bar).join(''):`<div class="muted">還沒有人${unit}，第一名會是哪一屆？</div>`}${rows.length>show.length?`<div class="muted" style="font-size:14px">另外 ${rows.length-show.length} 個屆別努力中</div>`:''}<div class="muted" style="font-size:13px">${rateOn()?(reg?'報到榜：各屆已登入人數 ÷ 該屆出席名單人數，比例高的排前面':'集滿榜：各屆集滿三章人數 ÷ 該屆出席名單人數，比例高的排前面'):(reg?'報到榜：各屆已登入的人數，當天提早登入就會開始累積':'集滿榜：各屆集滿三章的人數')}</div></div>`}
   </div>`;
   main.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{stab.bt=b.dataset.bt;render()});
   main.querySelectorAll('[data-gb]').forEach(b=>b.onclick=()=>{stab.gb=b.dataset.gb;render()});
@@ -2042,9 +2042,9 @@ function rAdmin(){
     const players=S.base.players+ps.length,full=S.base.full+ps.filter(p=>cnt(p)===3).length,red=S.base.redeemed+ps.filter(p=>p.redeemed).length;
     const per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
     const est=roster().length||200,ckd=new Date();ckd.setHours(0,0,0,0);
-    const CK=FIRE?[[roster().length>0,roster().length?`名冊 ${roster().length} 人`:'名冊還沒匯入（設定 → 會員名冊）'],[!!S.joinOpen,S.joinOpen?'報名：已開放':'報名：未開放（設定 → 活動時間）'],[!!(S.endAt&&S.endAt>=ckd.getTime()),S.endAt&&S.endAt>=ckd.getTime()?`倒數：今天 ${startHM()}–${endHM()} 已啟用`:'倒數：今天還沒啟用（設定 → 活動時間 → 儲存）'],[!!S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k]),S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k])?'PIN：已全部更改':'PIN：還有預設值沒改（設定 → 規則與重設）']]:[];
-    ad.innerHTML=`${FIRE?`<details class="panel" ${CK.every(c=>c[0])?'':'open'}><summary style="font-weight:700;font-size:16px">正式前檢查　${CK.filter(c=>c[0]).length}/${CK.length} 完成</summary><div class="stack" style="gap:4px;margin-top:8px;font-size:15px">${CK.map(c=>`<div style="color:${c[0]?'var(--ok)':'var(--bad)'}">${c[0]?'✓':'！'} ${c[1]}</div>`).join('')}<div class="muted" style="font-size:14px">目前有 ${ps.length} 人報名；彩排留下的請在來賓進場前清空（設定 → 規則與重設）。</div></div></details>`:''}${FIRE?`<details class="panel" id="stf" ${stab.stfOpen?'open':''}><summary style="font-weight:700;font-size:16px">工作人員登入狀況${stab.stf&&stab.stf.g?`　${Object.values(stab.stf.g).reduce((t,a)=>t+a.length,0)} 筆`:''}</summary><div class="stack" style="gap:6px;margin-top:8px;font-size:15px">${stab.stf&&stab.stf.err?`<div class="err">${stab.stf.err}</div>`:stab.stf&&stab.stf.g?[['golf','高球會'],['tao','桃園幫'],['dragon','創友一條龍'],['redeem','兌換台'],['admin','管理後台']].map(([k,l])=>{const a=stab.stf.g[k]||[],nm=a.filter(Boolean),un=a.length-nm.length;return `<div><b>${l}</b>　${a.length} 支手機${a.length?`<div class="muted" style="font-size:14px">${nm.map(escA).join('、')}${un?(nm.length?'、':'')+`${un} 支還沒報名（看不到名字）`:''}</div>`:''}</div>`}).join('')+`<div class="muted" style="font-size:13px">只列今天登入過的手機。名字來自同一支手機報名的人；社團的關主和幹部用同一組 PIN，所以算在一起。</div>`:'<div class="muted">按下面的按鈕查看</div>'}<button class="small-btn" id="stfb">${stab.stf&&stab.stf.g?'重新整理':'查看誰登入了'}</button></div></details>`:''}<div class="muted" style="font-size:14px">${FIRE?'即時數字':'數字含範例資料<span class="ex">範例</span>'}，${roster().length?'名冊':'預估參加'} ${est} 人</div>
-     <div class="kpis"><div class="panel kpi"><div class="lbl">已報名</div><div class="n">${players}</div><div class="muted" style="font-size:14px">${est} 人的 ${Math.round(players/est*100)}%</div></div>
+    const CK=FIRE?[[roster().length>0,roster().length?`名冊 ${roster().length} 人`:'名冊還沒匯入（設定 → 會員名冊）'],[!!S.joinOpen,S.joinOpen?'登入：已開放':'登入：未開放（設定 → 活動時間）'],[!!(S.endAt&&S.endAt>=ckd.getTime()),S.endAt&&S.endAt>=ckd.getTime()?`倒數：今天 ${startHM()}–${endHM()} 已啟用`:'倒數：今天還沒啟用（設定 → 活動時間 → 儲存）'],[!!S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k]),S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k])?'PIN：已全部更改':'PIN：還有預設值沒改（設定 → 規則與重設）']]:[];
+    ad.innerHTML=`${FIRE?`<details class="panel" ${CK.every(c=>c[0])?'':'open'}><summary style="font-weight:700;font-size:16px">正式前檢查　${CK.filter(c=>c[0]).length}/${CK.length} 完成</summary><div class="stack" style="gap:4px;margin-top:8px;font-size:15px">${CK.map(c=>`<div style="color:${c[0]?'var(--ok)':'var(--bad)'}">${c[0]?'✓':'！'} ${c[1]}</div>`).join('')}<div class="muted" style="font-size:14px">目前有 ${ps.length} 人登入；彩排留下的請在來賓進場前清空（設定 → 規則與重設）。</div></div></details>`:''}${FIRE?`<details class="panel" id="stf" ${stab.stfOpen?'open':''}><summary style="font-weight:700;font-size:16px">工作人員登入狀況${stab.stf&&stab.stf.g?`　${Object.values(stab.stf.g).reduce((t,a)=>t+a.length,0)} 筆`:''}</summary><div class="stack" style="gap:6px;margin-top:8px;font-size:15px">${stab.stf&&stab.stf.err?`<div class="err">${stab.stf.err}</div>`:stab.stf&&stab.stf.g?[['golf','高球會'],['tao','桃園幫'],['dragon','創友一條龍'],['redeem','兌換台'],['admin','管理後台']].map(([k,l])=>{const a=stab.stf.g[k]||[],nm=a.filter(Boolean),un=a.length-nm.length;return `<div><b>${l}</b>　${a.length} 支手機${a.length?`<div class="muted" style="font-size:14px">${nm.map(escA).join('、')}${un?(nm.length?'、':'')+`${un} 支還沒點名字登入巡禮（看不到名字）`:''}</div>`:''}</div>`}).join('')+`<div class="muted" style="font-size:13px">只列今天登入過的手機。名字來自同一支手機登入巡禮的人；社團的關主和幹部用同一組 PIN，所以算在一起。</div>`:'<div class="muted">按下面的按鈕查看</div>'}<button class="small-btn" id="stfb">${stab.stf&&stab.stf.g?'重新整理':'查看誰登入了'}</button></div></details>`:''}<div class="muted" style="font-size:14px">${FIRE?'即時數字':'數字含範例資料<span class="ex">範例</span>'}，${roster().length?'名冊':'預估參加'} ${est} 人</div>
+     <div class="kpis"><div class="panel kpi"><div class="lbl">已登入</div><div class="n">${players}</div><div class="muted" style="font-size:14px">${est} 人的 ${Math.round(players/est*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">集滿 3 章</div><div class="n">${full}</div><div class="muted" style="font-size:14px">完成率 ${Math.round(full/players*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">已兌換</div><div class="n">${red}</div><div class="muted" style="font-size:14px">待兌換 ${full-red} 人</div></div>
      <div class="panel kpi"><div class="lbl">禮物庫存</div><div class="n">${giftLeft()}</div><div class="muted" style="font-size:14px">${giftAdjOk()?'兌換台已依現場校正':`共 ${giftTotal()} 份`}</div></div></div>
@@ -2055,7 +2055,7 @@ function rAdmin(){
     const full=cohortBoard(),top3=full.slice(0,3),players=S.base.players+ps.length,fullN=fullCount(),red=redCount(),per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
     const fast=ps.filter(x=>cnt(x)===3).map(x=>{const ts=KEYS.map(k=>tmin(x.badges[k]));return[x,Math.max(...ts)-Math.min(...ts)]}).sort((a,b)=>a[1]-b[1])[0];
     const boat=ps.filter(x=>x.dragonT).sort((a,b)=>a.dragonT-b.dragonT)[0],who=x=>`${x.cohort||''} ${maskName(x.name)}`.trim();
-    const lines=[`【社團巡禮 戰報】`,`今天共 ${players} 位報名，${fullN} 位集滿三章，${red} 位已領禮物。`,
+    const lines=[`【社團巡禮 戰報】`,`今天共 ${players} 位登入，${fullN} 位集滿三章，${red} 位已領禮物。`,
       top3.length?`屆別應援團前三名：${top3.map(([c,v])=>`${c}（${v} 人）`).join('、')}`:'',
       `三關人氣：${per.map(([k,v])=>`${ST[k].name} ${v}`).join('、')}`,
       fast?`最快集滿：${who(fast[0])}（${fast[1]} 分鐘）`:'',boat?`划龍舟最快：${who(boat)}（${boat.dragonT} 秒）`:'',
@@ -2063,7 +2063,7 @@ function rAdmin(){
     ad.innerHTML=`<div class="panel stack" style="background:var(--tri) top/100% 7px no-repeat,var(--card);padding-top:20px">
        <img class="banner" style="margin:0;max-height:150px;object-fit:contain" src="${BANNER}" alt="三個社團的吉祥物">
        <h2>社團巡禮 戰報</h2>
-       <div class="kpis" style="grid-template-columns:repeat(3,1fr)">${[['報名',players],['集滿三章',fullN],['已領禮物',red]].map(([l,v])=>`<div style="text-align:center"><div class="kpi"><span class="n" style="color:var(--gold)">${v}</span></div><div class="lbl">${l}</div></div>`).join('')}</div>
+       <div class="kpis" style="grid-template-columns:repeat(3,1fr)">${[['參加者',players],['集滿三章',fullN],['已領禮物',red]].map(([l,v])=>`<div style="text-align:center"><div class="kpi"><span class="n" style="color:var(--gold)">${v}</span></div><div class="lbl">${l}</div></div>`).join('')}</div>
        ${lines.slice(2,-1).map(l=>{const i=l.indexOf('：');return `<div style="font-size:16px"><b>${l.slice(0,i)}</b><br>${l.slice(i+1)}</div>`}).join('')}
        <div class="muted" style="font-size:14px">姓名隱藏一個字。這張卡可以直接截圖發到群組。</div></div>
      <button class="btn" id="rpc">複製戰報文字</button>
@@ -2092,30 +2092,30 @@ function rAdmin(){
     const rows=R.map(r=>({c:r.c,n:r.n,hit:byK[key(r.c,r.n)]})).concat(P.filter(([id,p])=>!inR.has(key(p.cohort||'',p.name))).map(([id,p])=>({c:'名單外',n:p.name,sub:p.cohort||'',hit:{id,p}})));
     const groups=COHORTS.filter(c=>rows.some(r=>r.c===c)).concat(rows.some(r=>r.c==='名單外')?['名單外']:[]),cl=c=>c==='師長'?'師長貴賓':c;
     const g=groups.includes(stab.rg)?stab.rg:groups[0],f=stab.rf||'all';
-    const F={all:['全部',()=>true],no:['未報名',r=>!r.hit],yes:['已報名',r=>!!r.hit],full:['集滿未兌換',r=>!!r.hit&&cnt(r.hit.p)===3&&!r.hit.p.redeemed],done:['已兌換',r=>!!r.hit&&!!r.hit.p.redeemed]};
+    const F={all:['全部',()=>true],no:['未登入',r=>!r.hit],yes:['已登入',r=>!!r.hit],full:['集滿未兌換',r=>!!r.hit&&cnt(r.hit.p)===3&&!r.hit.p.redeemed],done:['已兌換',r=>!!r.hit&&!!r.hit.p.redeemed]};
     const inG=rows.filter(r=>r.c===g),list=inG.filter(F[f][1]),inList=rows.filter(r=>r.c!=='名單外'),out=rows.length-inList.length;
     const SH={golf:'高',tao:'桃',dragon:'龍'};const cell=(p,k)=>`<span class="pd ${p.badges[k]?'on':''}" style="--c:${ST[k].c}" title="${ST[k].name}${p.badges[k]?' 過關 '+p.badges[k]:' 未過關'}">${SH[k]}</span>`;
     const rel=stab.rel&&S.players[stab.rel]?stab.rel:null,rp=rel&&S.players[rel];
-    ad.innerHTML=`<div class="panel stack" style="gap:6px"><div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已報名 ${inList.filter(r=>r.hit).length} 人`:'尚未匯入名冊（設定 → 會員名冊）'}${out?`・名單外 ${out} 人`:''}</div>
+    ad.innerHTML=`<div class="panel stack" style="gap:6px"><div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已登入 ${inList.filter(r=>r.hit).length} 人`:'尚未匯入名冊（設定 → 會員名冊）'}${out?`・名單外 ${out} 人`:''}</div>
       <div class="muted" style="font-size:14px">集滿 ${rows.filter(r=>r.hit&&cnt(r.hit.p)===3).length} 人・已兌換 ${rows.filter(r=>r.hit&&r.hit.p.redeemed).length} 人。這一頁只有管理後台看得到。</div></div>
-     ${groups.length?`<label for="rgs">屆別<select class="f" id="rgs">${groups.map(c=>`<option value="${c}" ${c===g?'selected':''}>${cl(c)}　已報名 ${rows.filter(r=>r.c===c&&r.hit).length}／${rows.filter(r=>r.c===c).length}</option>`).join('')}</select></label>
+     ${groups.length?`<label for="rgs">屆別<select class="f" id="rgs">${groups.map(c=>`<option value="${c}" ${c===g?'selected':''}>${cl(c)}　已登入 ${rows.filter(r=>r.c===c&&r.hit).length}／${rows.filter(r=>r.c===c).length}</option>`).join('')}</select></label>
      <div class="chips">${Object.entries(F).map(([k,[l,fn]])=>`<button class="small-btn" data-rf="${k}" ${k===f?'style="border-color:var(--ink);font-weight:700"':''}>${l}（${inG.filter(fn).length}）</button>`).join('')}</div>
-     ${rel?`<div class="panel stack" style="border:2px solid var(--bad)"><h3>釋放 ${escA(rp.cohort||'')} ${escA(rp.name)} 的紀錄？</h3><div class="muted" style="font-size:15px">會刪除這份集章紀錄和已集的 ${cnt(rp)} 枚徽章${rp.redeemed?'，<b>他已經兌換過小禮</b>，兌換紀錄也會消失':''}，無法復原。之後這個名字可以重新報名。<br>用在：名字被別人點走，或本人換了手機又沒有找回碼。</div><div style="display:flex;gap:8px"><button class="btn" id="rely">確定釋放</button><button class="btn ghost" id="reln">取消</button></div></div>`:''}
-     <div class="panel stack"><div class="tbl"><table><thead><tr><th>姓名</th><th>報名</th><th>過關</th><th>領獎</th><th></th></tr></thead><tbody>
+     ${rel?`<div class="panel stack" style="border:2px solid var(--bad)"><h3>釋放 ${escA(rp.cohort||'')} ${escA(rp.name)} 的紀錄？</h3><div class="muted" style="font-size:15px">會刪除這份集章紀錄和已集的 ${cnt(rp)} 枚徽章${rp.redeemed?'，<b>他已經兌換過小禮</b>，兌換紀錄也會消失':''}，無法復原。之後這個名字可以重新登入。<br>用在：名字被別人點走，或本人換了手機又沒有找回碼。</div><div style="display:flex;gap:8px"><button class="btn" id="rely">確定釋放</button><button class="btn ghost" id="reln">取消</button></div></div>`:''}
+     <div class="panel stack"><div class="tbl"><table><thead><tr><th>姓名</th><th>登入</th><th>過關</th><th>領獎</th><th></th></tr></thead><tbody>
       ${list.length?list.map(r=>{const h=r.hit,p=h&&h.p;return `<tr><td><b>${escA(r.n)}</b>${r.sub?`<div class="muted" style="font-size:13px">${escA(r.sub)}</div>`:''}</td>
-        <td>${h?`<span class="chip done">已報名</span><div class="mono muted" style="font-size:13px">${rno(h.id)}</div>`:'<span class="muted">未報名</span>'}</td>
+        <td>${h?`<span class="chip done">已登入</span><div class="mono muted" style="font-size:13px">${rno(h.id)}</div>`:'<span class="muted">未登入</span>'}</td>
         <td style="white-space:nowrap">${h?KEYS.map(k=>cell(p,k)).join(''):'<span class="muted">—</span>'}</td>
         <td>${!h?'<span class="muted">—</span>':p.redeemed?`<span class="chip done">已領 ${p.redeemed}</span>`:cnt(p)===3?'<span class="chip" style="border-color:var(--gold);color:var(--gold)">待領</span>':'<span class="muted">—</span>'}</td>
         <td>${h?`<button class="small-btn" data-rel="${h.id}" style="min-height:36px;padding:4px 10px">釋放</button>`:''}</td></tr>`}).join(''):
        `<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">這個篩選目前沒有人</td></tr>`}
-      </tbody></table></div><div class="muted" style="font-size:14px">過關欄：實心為已過關（高＝高球會、桃＝桃園幫、龍＝創友一條龍）。「名單外」是自己填屆別姓名報名的人。</div></div>`:''}`;
+      </tbody></table></div><div class="muted" style="font-size:14px">過關欄：實心為已過關（高＝高球會、桃＝桃園幫、龍＝創友一條龍）。「名單外」是自己填屆別姓名登入的人。</div></div>`:''}`;
     if($('#rgs'))$('#rgs').onchange=()=>{stab.rg=$('#rgs').value;stab.rel=null;render()};
     ad.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{stab.rf=b.dataset.rf;render()});
     ad.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{stab.rel=b.dataset.rel;render();window.scrollTo(0,0)});
     if($('#reln'))$('#reln').onclick=()=>{stab.rel=null;render()};
     if($('#rely'))$('#rely').onclick=()=>{const id=rel,nm=rp.name;
       if(!FIRE){delete S.players[id];stab.rel=null;save();toast('已釋放 '+nm);return render()}
-      $('#rely').disabled=true;fireRelease(id).then(()=>{stab.rel=null;toast('已釋放 '+nm+'，可以重新報名',3000);render()}).catch(e=>{console.warn(e);toast('釋放失敗，請確認網路和管理後台身分',3000);render()})};
+      $('#rely').disabled=true;fireRelease(id).then(()=>{stab.rel=null;toast('已釋放 '+nm+'，可以重新登入',3000);render()}).catch(e=>{console.warn(e);toast('釋放失敗，請確認網路和管理後台身分',3000);render()})};
   }else if(t==='bank'){
     const bk=stab.bank||'golf',bf=stab.bf||'club',QB=qPool(bk),F={club:['社團限定',q=>q.club],know:['知識題',q=>!q.club&&!q.fun],fun:['趣味題',q=>q.fun&&!q.club]},list=QB.filter(F[bf][1]);
     ad.innerHTML=`<div class="chips">${KEYS.map(x=>`<button class="small-btn" data-bk="${x}" ${x===bk?'style="border-color:var(--ink);font-weight:700"':''}>${ST[x].name}（${qPool(x).length}）</button>`).join('')}</div>
@@ -2164,15 +2164,15 @@ function rAdmin(){
       const R=roster(),rs=stab.ros||'imp',by={};R.forEach(r=>by[r.c]=(by[r.c]||0)+1);
       const got=R.filter(r=>dupPlayer(r.c,r.n)).length,man=R.filter(r=>r.m).length;
       ad.innerHTML=`${tabs}<div class="panel stack"><h3>會員名冊</h3>
-       <div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已報名 ${got} 人${man?`・手動放行 ${man} 人`:''}`:'尚未匯入名冊：報名頁會請大家自己填屆別和姓名'}</div>
+       <div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已登入 ${got} 人${man?`・手動放行 ${man} 人`:''}`:'尚未匯入名冊：登入頁會請大家自己填屆別和姓名'}</div>
        ${R.length?`<div class="chips">${COHORTS.filter(c=>by[c]).map(c=>`<span class="small-btn" style="pointer-events:none">${c}・${by[c]}</span>`).join('')}</div>`:''}
-       <div class="muted" style="font-size:14px">名冊裡的人在報名頁可以打字找名字、或選屆別後直接點名字；不在名冊的人按「名單上沒有我」自己填。同屆別同姓名只能報名一次。</div>
+       <div class="muted" style="font-size:14px">名冊裡的人在登入頁可以打字找名字、或選屆別後直接點名字；不在名冊的人按「名單上沒有我」自己填。同屆別同姓名只能用一支手機登入。</div>
        <div class="chips">${[['imp','匯入名冊'],['man','新增一位']].map(([v,n])=>`<button class="small-btn" data-ros="${v}" ${v===rs?'style="border-color:var(--ink);font-weight:700"':''}>${n}</button>`).join('')}</div>
        ${rs==='imp'?`<label for="rt">貼上名冊（每行一位：屆別、姓名）<textarea id="rt" rows="5" style="font-size:16px;width:100%" placeholder="創12	王大明&#10;創12	林美玲&#10;13,李建宏"></textarea></label>
         <button class="btn" id="ri">匯入</button>
         <div style="display:flex;gap:8px"><button class="small-btn" id="rsm">載入範例名冊</button>${R.length?'<button class="small-btn" id="rcl">清除名冊</button>':''}</div>
-        <div id="rcc" hidden class="stack"><div style="font-size:15px">確定清除整份名冊嗎？已報名的人不受影響。</div><div style="display:flex;gap:8px"><button class="btn" id="rcy">確定清除</button><button class="btn ghost" id="rcn">取消</button></div></div>
-        <div class="muted" style="font-size:14px">可直接從 Excel 或 Google 試算表複製兩欄貼上。${FIRE?'匯入後會同步到所有手機，報名頁就能直接點名字。當天有人臨時增加，用「新增一位」。':'試玩版的名冊只存在這支裝置。'}</div>`:passHTML('ap')}</div>`;
+        <div id="rcc" hidden class="stack"><div style="font-size:15px">確定清除整份名冊嗎？已登入的人不受影響。</div><div style="display:flex;gap:8px"><button class="btn" id="rcy">確定清除</button><button class="btn ghost" id="rcn">取消</button></div></div>
+        <div class="muted" style="font-size:14px">可直接從 Excel 或 Google 試算表複製兩欄貼上。${FIRE?'匯入後會同步到所有手機，登入頁就能直接點名字。當天有人臨時增加，用「新增一位」。':'試玩版的名冊只存在這支裝置。'}</div>`:passHTML('ap')}</div>`;
       ad.querySelectorAll('[data-ros]').forEach(b=>b.onclick=()=>{stab.ros=b.dataset.ros;render()});
       bindPass('ap');
       if($('#ri')){$('#ri').onclick=()=>{const t=$('#rt').value;if(!t.trim()){toast('請先貼上名冊');$('#rt').focus();return}const r=importRoster(t);toast(`匯入 ${r.ok} 人${r.dup?`，重複 ${r.dup} 筆略過`:''}${r.bad?`，${r.bad} 行看不懂`:''}`);render()};
@@ -2181,7 +2181,7 @@ function rAdmin(){
     }else if(st==='time'){
       const nowT=Date.now(),on=!!(S.startAt||S.endAt),at=v=>{const a=v.split(':'),d=new Date();d.setHours(+a[0],+a[1],0,0);return d.getTime()};
       const state=!on?'倒數尚未啟用':S.startAt&&nowT<S.startAt?`已啟用，距離開放還有 ${fmtLeft(S.startAt-nowT)}`:S.endAt&&nowT<S.endAt?`進行中，距離結束還有 ${fmtLeft(S.endAt-nowT)}`:'今天的活動時間已結束';
-      ad.innerHTML=`${tabs}${FIRE?`<div class="panel stack" style="border:2px solid ${joinOpen()?'var(--ok)':'var(--gold)'}"><div class="who"><div><h3>開放報名</h3><div class="muted" style="font-size:14px">${joinOpen()?'目前開放：打開連結就能報名':'目前關閉：打開連結只會看到「12/16 活動當天開放報名」，工作人員登入不受影響'}</div></div><button class="small-btn" id="jot">${joinOpen()?'關閉':'開放'}</button></div></div>`:''}<div class="panel stack"><h3>活動時間</h3>
+      ad.innerHTML=`${tabs}${FIRE?`<div class="panel stack" style="border:2px solid ${joinOpen()?'var(--ok)':'var(--gold)'}"><div class="who"><div><h3>開放登入</h3><div class="muted" style="font-size:14px">${joinOpen()?'目前開放：打開連結就能登入':'目前關閉：打開連結只會看到「12/16 活動當天開放登入」，工作人員登入不受影響'}</div></div><button class="small-btn" id="jot">${joinOpen()?'關閉':'開放'}</button></div></div>`:''}<div class="panel stack"><h3>活動時間</h3>
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="stt">開放<input type="time" id="stt" value="${startHM()}" style="font-size:20px"></label><label for="et">結束<input type="time" id="et" value="${endHM()}" style="font-size:20px"></label></div>
        <button class="btn" id="es">${on?'更新時間':'儲存並啟用倒數（今天）'}</button>
        <div style="font-weight:700">${state}</div>
@@ -2196,16 +2196,16 @@ function rAdmin(){
       if($('#ec'))$('#ec').onclick=()=>{S.startAt=S.endAt=null;save();toast('已停用倒數');render()};
       if($('#cys'))$('#cys').onclick=()=>{const v=$('#cyu').value.trim();if(!/^https:\/\/\S+$/.test(v)){toast('請貼上 https:// 開頭的完整連結');return}S.cyhUrl=v;save();toast('已儲存報到連結');render()};
       if($('#cyx'))$('#cyx').onclick=()=>{S.cyhUrl='';save();toast('已清除報到連結');render()};
-      if($('#jot'))$('#jot').onclick=()=>{S.joinOpen=!S.joinOpen;save();toast(S.joinOpen?'已開放報名':'已關閉報名');render()};
+      if($('#jot'))$('#jot').onclick=()=>{S.joinOpen=!S.joinOpen;save();toast(S.joinOpen?'已開放登入':'已關閉登入');render()};
     }else{
       ad.innerHTML=`${tabs}<div class="panel stack"><h3>遊戲規則</h3>
        <div style="font-size:15px" class="stack"><div>活動時間：${startHM()} 開放，${endHM()} 結束</div><div>三關都是：第一次一律先問答（3 題對 2 題）過關拿徽章；過關後解鎖小遊戲和達人挑戰（題庫連續作答，答錯就結束），純娛樂、不重複蓋章</div><div>高球會小遊戲：切球挑戰（照目標碼數上桿、桿面擺正，3 球 2 球上果嶺）${puttOn()?'；另可加碼實體推桿（隨機 2／3／5 碼）':''}</div><div>桃園幫小遊戲：接桃子（${CATCH_SEC} 秒內接 ${CATCH_GOAL} 顆，爛桃子扣 1 顆）</div><div>創友一條龍小遊戲：雙手同步划龍舟，划到終點比秒數，和兩艘電腦對手比名次；完美同步一槳衝更遠</div><div>攤位 QR 每 30 秒換碼，掃碼當下接受目前和上一個碼（最長 60 秒）</div><div>掃過一次，這一關整場有效：重玩、換玩法都不用重掃</div></div></div>
        <div class="panel stack"><div class="who"><div><h3>高球會推桿加碼</h3><div class="muted" style="font-size:14px">${puttOn()?'目前開啟：問答過關後可加碼實體推桿':'目前隱藏：活動時間只有 40 分鐘，高球會只玩問答'}</div></div><button class="small-btn" id="pt">${puttOn()?'隱藏':'開啟'}</button></div></div>
-       <div class="panel stack"><div class="who"><div><h3>應援團報到榜</h3><div class="muted" style="font-size:14px">${regOn()?'目前顯示：參加者看得到各屆已報名的人數':'目前隱藏：應援團只顯示集滿榜、剛剛集滿、遊戲榜'}</div></div><button class="small-btn" id="rgt">${regOn()?'隱藏':'開啟'}</button></div></div>
+       <div class="panel stack"><div class="who"><div><h3>應援團報到榜</h3><div class="muted" style="font-size:14px">${regOn()?'目前顯示：參加者看得到各屆已登入的人數':'目前隱藏：應援團只顯示集滿榜、剛剛集滿、遊戲榜'}</div></div><button class="small-btn" id="rgt">${regOn()?'隱藏':'開啟'}</button></div></div>
        <div class="panel stack"><div class="who"><div><h3>大螢幕・屆別應援團</h3><div class="muted" style="font-size:14px">${screenOn()?'目前顯示：身分選單可切換到大螢幕畫面':'目前隱藏：身分選單不會出現大螢幕'}</div></div><button class="small-btn" id="sct">${screenOn()?'隱藏':'開啟'}</button></div></div>
        <div class="panel stack"><h3>工作人員 PIN</h3><div class="muted" style="font-size:14px">每組 4 位數。關主和社團幹部共用自己攤位的 PIN；改了之後，已開通的手機不受影響。</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['golf','高球會'],['tao','桃園幫'],['dragon','創友一條龍'],['redeem','兌換台'],['admin','管理後台']].map(([k,l])=>`<label style="font-size:14px">${l}<input class="f mono" data-pin="${k}" inputmode="numeric" maxlength="4" value="${pinOf(k)}" style="font-size:18px;letter-spacing:.2em"></label>`).join('')}</div></div>
-       <div class="panel stack"><h3>${FIRE?'清除全部紀錄（測試完歸零）':'重設原型資料'}</h3><div class="muted" style="font-size:15px">${FIRE?`目前有 <b>${Object.values(S.players).filter(p=>p&&p.name).length}</b> 人報名。清空會刪除全部報名紀錄、徽章、兌換紀錄和招募名單，<b>無法復原</b>，已經報名的人都要重新報名；倒數計時也會一併歸零。<br>請在<b>來賓進場前</b>完成，活動開始後不要使用。名冊、PIN、題庫和其他設定會保留。`:'清除過關、兌換、登記紀錄和自訂題目，回到初始範例。'}</div>
+       <div class="panel stack"><h3>${FIRE?'清除全部紀錄（測試完歸零）':'重設原型資料'}</h3><div class="muted" style="font-size:15px">${FIRE?`目前有 <b>${Object.values(S.players).filter(p=>p&&p.name).length}</b> 人登入。清空會刪除全部登入紀錄、徽章、兌換紀錄和招募名單，<b>無法復原</b>，已經登入的人都要重新登入；倒數計時也會一併歸零。<br>請在<b>來賓進場前</b>完成，活動開始後不要使用。名冊、PIN、題庫和其他設定會保留。`:'清除過關、兌換、登記紀錄和自訂題目，回到初始範例。'}</div>
        <button class="btn ghost" id="rs">${FIRE?'清空全部紀錄':'重設'}</button><div id="rsc" hidden class="stack"><div style="font-size:15px">${FIRE?'確定要清空嗎？請在下面輸入「清空」兩個字。':'確定要重設嗎？'}</div>${FIRE?'<input type="text" id="rsi" placeholder="輸入：清空" autocomplete="off">':''}<div style="display:flex;gap:8px"><button class="btn" id="rsy">${FIRE?'確定清空':'確定重設'}</button><button class="btn ghost" id="rsn">取消</button></div></div></div>`;
       main.querySelectorAll('[data-pin]').forEach(i=>i.onchange=()=>{const v=i.value.trim();if(!/^\d{4}$/.test(v)){toast('PIN 需要 4 位數字');i.value=pinOf(i.dataset.pin);return}S.pins=S.pins||{};S.pins[i.dataset.pin]=v;save();toast('PIN 已更新')});
       $('#sct').onclick=()=>{S.screenOn=!S.screenOn;save();toast(S.screenOn?'大螢幕已開啟':'大螢幕已隱藏');render()};
@@ -2251,7 +2251,7 @@ async function fireInit(){
   }catch(e){console.error('[rally] 連線失敗',e);if(!fx.warned){fx.warned=1;toast('連不上伺服器，請檢查網路')}setTimeout(fireInit,5000);return}
   // 活動設定：全場共用，管理後台改了大家都會收到
   FBS.onSnapshot(FD('meta','config'),s=>{const first=!fx.metaLoaded,was=!!S.joinOpen;fx.metaLoaded=true;
-    // 報名頁不會被一般的自動重畫更新，所以「開放報名」一有變化就直接重畫
+    // 登入頁不會被一般的自動重畫更新，所以「開放登入」一有變化就直接重畫
     const gate=()=>{if(role==='onboard'&&(first||!!S.joinOpen!==was)){render();if(typeof autoJoin==='function')autoJoin()}};
     if(!s.exists()){fx.setJ=null;gate();return}
     const j=s.data().j||'{}';if(j===fx.setJ){gate();return}fx.setJ=j;let c={};try{c=JSON.parse(j)}catch(e){}
@@ -2268,7 +2268,7 @@ function fireMe(){
   const pid=S.me;if(!pid||!fx.ready)return;
   const gone=msg=>{delete S.players[pid];if(S.me===pid){S.me=null;S.joined=0}fx.meJ=null;localSave();if(fx.unMe){fx.unMe();fx.unMe=null}if(['player'].includes(role)){role='onboard';game=null;render()}toast(msg)};
   fx.unMe=FBS.onSnapshot(FD('players',pid),s=>{
-    if(!s.exists()){if(s.metadata.fromCache)return;return gone('這份集章紀錄已被清除，請重新報名')}
+    if(!s.exists()){if(s.metadata.fromCache)return;return gone('這份集章紀錄已被清除，請重新登入')}
     const d=s.data(),cur=S.players[pid]||(S.players[pid]={});
     if(d.owner&&d.owner!==fx.uid)return gone('這份集章紀錄已在另一支手機開啟');
     if(s.metadata.hasPendingWrites)d.entered=cur.entered||{};   // 挑戰碼還沒被伺服器確認前，不算進攤位
@@ -2410,14 +2410,14 @@ async function fireJoin(cohort,name,pre){
   const ck=ckOf(cohort,name),rec=String(Math.floor(1000+Math.random()*9000));
   try{
     const c=await withTimeout(FBS.getDoc(FD('claims',ck)),9000);
-    if(c.exists()){if(await fireAdopt(c.data().pid))return;return fail(`${cohort} ${name} 已經報名過了。是你本人換了手機或瀏覽器？請按下方「找回我的集章紀錄」。不是你本人報名的？請到兌換台找工作人員。`)}
+    if(c.exists()){if(await fireAdopt(c.data().pid))return;return fail(`${cohort} ${name} 已經登入過了。是你本人換了手機或瀏覽器？請按下方「找回我的集章紀錄」。不是你本人登入的？請到兌換台找工作人員。`)}
     let pid=null;
     for(let i=0;i<6&&!pid;i++){const id=String(Math.floor(1000+Math.random()*9000)),b=FBS.writeBatch(fx.db);
       b.set(FD('priv',id),{owner:fx.uid,rec});b.set(FD('players',id),{owner:fx.uid,name,cohort,ck,badges:{},entered:{},redeemed:null,pre:pre?1:0,at:Date.now()});b.set(FD('claims',ck),{pid:id});
       try{await withTimeout(b.commit(),9000);pid=id}catch(e){if(e.code!=='permission-denied')throw e}}
     if(!pid)return fail('領取沒有成功，請再按一次；還是不行請找現場關主協助。');
     S.players[pid]={owner:fx.uid,name,cohort,ck,rec,badges:{},entered:{},redeemed:null,pre:pre?1:0};S.me=pid;S.joined=1;fx.meJ=JSON.stringify(meSync(S.players[pid]));localSave();
-    ob.busy=0;ob.err='';role='player';game=null;ptab='passport';fireMe();render();toast('報名完成，找回碼 '+rec,5000);
+    ob.busy=0;ob.err='';role='player';game=null;ptab='passport';fireMe();render();toast('登入完成，找回碼 '+rec,5000);
     if(fx.pend){const e=fx.pend;fx.pend=null;fireEnter(e.k,e.t)}
   }catch(e){console.warn('[rally] join',e);fail('網路不穩，請再試一次')}
 }
@@ -2435,7 +2435,7 @@ async function fireRecover(cohort,name,rec){
   fireBusy();
   try{
     const c=await withTimeout(FBS.getDoc(FD('claims',ckOf(cohort,name))),9000);
-    if(!c.exists())return fail('找不到這個屆別和姓名的報名紀錄，請確認用字和當初填的一樣。');
+    if(!c.exists())return fail('找不到這個屆別和姓名的登入紀錄，請確認用字和當初填的一樣。');
     const pid=c.data().pid,b=FBS.writeBatch(fx.db);b.update(FD('priv',pid),{owner:fx.uid,proof:rec});b.update(FD('players',pid),{owner:fx.uid});
     try{await withTimeout(b.commit(),9000)}catch(e){if(e.code==='permission-denied')return fail('找回碼不符，請再確認一次');throw e}
     const s=await FBS.getDocFromServer(FD('players',pid));
@@ -2444,10 +2444,10 @@ async function fireRecover(cohort,name,rec){
     if(fx.pend){const e=fx.pend;fx.pend=null;fireEnter(e.k,e.t)}
   }catch(e){console.warn('[rally] recover',e);fail('網路不穩，請再試一次')}
 }
-// 管理後台：今天有哪些手機用工作人員 PIN 登入過；名字取自同一支手機報名的人
+// 管理後台：今天有哪些手機用工作人員 PIN 登入過；名字取自同一支手機登入巡禮的人
 async function fireStaffSeen(){const d0=new Date();d0.setHours(0,0,0,0);const out={t:Date.now(),g:{}},own={};
   Object.values(S.players).forEach(p=>{if(p&&p.owner&&p.name)own[p.owner]=(p.cohort?p.cohort+' ':'')+p.name});
-  {const m=S.me&&S.players[S.me];if(m&&m.name)own[fx.uid]=(m.cohort?m.cohort+' ':'')+m.name} // 這支手機自己的報名資料沒有 owner 欄位，另外補上
+  {const m=S.me&&S.players[S.me];if(m&&m.name)own[fx.uid]=(m.cohort?m.cohort+' ':'')+m.name} // 這支手機自己的登入資料沒有 owner 欄位，另外補上
   const qs=await withTimeout(FBS.getDocs(FBS.collection(fx.db,'staff')),9000);
   qs.forEach(d=>{const v=d.data()||{};if(!(v.at>=d0.getTime()))return;Object.keys(v.r||{}).forEach(k=>{(out.g[k]=out.g[k]||[]).push(own[d.id]||'')})});
   return out}
