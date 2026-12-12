@@ -717,7 +717,7 @@ const luckyList=()=>LUCKY_ON?(S.lucky||[50,100,150]):[]; // 第 N 位集滿的�
 const fullCount=()=>S.base.full+Object.values(S.players).filter(x=>cnt(x)===3).length;
 const nextLucky=()=>{const n=fullCount();return luckyList().filter(x=>x>n).sort((a,b)=>a-b)[0]};
 const luckyLine=()=>{const x=nextLucky();return x?`下一位幸運兒：第 ${x} 位集滿（還差 ${x-fullCount()} 位）`:''};
-const PASSPORT_URL=window.RALLY_MODE==='fire'?location.origin+location.pathname:'（正式版的護照連結）';
+const PASSPORT_URL=window.RALLY_MODE==='fire'?location.origin+location.pathname:'（正式版的連結）';
 const puttOn=()=>!!S.puttOn; // 高球會實體推桿加碼，預設隱藏
 const giftTotal=()=>S.giftTotal||200;
 const giftLeft=()=>Math.max(0,giftTotal()-redCount()); // 小禮限量，剩餘份數
@@ -1002,14 +1002,14 @@ function rPassport(){
      <div class="hint3" id="hint3">${S.startAt&&Date.now()<S.startAt?`已報名完成！${startHM()} 開放後，到攤位掃 QR Code 開始`:`<span class="steps3"><b>①</b>${FIRE?'到攤位輸入挑戰碼':'到攤位（試玩直接點上方）'}<i>→</i><b>②</b>答對 2 題拿徽章<i>→</i><b>③</b>集滿 3 枚到兌換台領小禮</span>`}</div>`;
   main.innerHTML=`<div class="stack ppv">
    <div class="pp ${n===3?'done':''}">
-    <div class="pp-hd"><b>集章<span>PASSPORT</span></b><span>No. ${S.me}</span></div>
+    <div class="pp-hd"><b>集章卡<span>STAMP CARD</span></b><span>No. ${S.me}</span></div>
     <div class="pp-top">
      <dl class="pp-f"><div class="w"><dt>姓名 NAME</dt><dd class="nm" id="egg">${p.name}</dd></div>
       <div><dt>屆別 CLASS</dt><dd>${p.cohort||'—'}</dd></div><div><dt>稱號 TITLE</dt><dd style="color:var(--gold)">${p.redeemed?'滿載而歸':TITLES[n]}</dd></div></dl>
      ${ring}</div>
-    <div class="pp-v"><span>入境章 VISAS</span><span>點徽章看社團簡介</span></div>
+    <div class="pp-v"><span>徽章 BADGES</span><span>點徽章看社團簡介</span></div>
     <div class="stamps">${KEYS.map(k=>`<button class="stampbtn" data-club="${k}" aria-label="${ST[k].name}社團簡介">${p.badges[k]?stampHTML(k,p.badges[k]):`<div class="slot"><img src="${MASC[k]}" alt=""><span>${ST[k].name}</span></div>`}</button>`).join('')}</div>
-    <div class="mrz" title="換手機時，用姓名加找回碼 ${p.rec} 找回紀錄">P&lt;AMPE&lt;${cohortCode(p.cohort)}&lt;${S.me}&lt;&lt;${p.rec}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+    <div class="mrz" title="換手機時，用姓名加找回碼 ${p.rec} 找回紀錄">編號 ${S.me}・找回碼 ${p.rec}</div>
     <button class="cardchip" id="cardchip" hidden onclick="goCard(${n===3?"'all'":"''"})"><span class="th"><img src="${BANNER}" alt=""></span>${n===3?'做集滿小卡':'做小卡'} ✨ ›</button>
    </div>
    ${next}
