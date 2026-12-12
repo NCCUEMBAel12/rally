@@ -2513,7 +2513,10 @@ function softRender(){clearTimeout(srT);srT=setTimeout(()=>{
 
 if(FIRE)fireBoot();
 // 分享連結加 #join：這支手機還沒領過護照就直接進首次領取頁
-function joinGate(){if(location.hash==='#staff'){pin.v='';pin.err='';role='staffLogin';try{$('#role').value='staffLogin'}catch(e){}return}
+function joinGate(){if(location.hash==='#staff'){ // 工作人員專用連結：沒登入過→PIN 畫面；登入過→直接回到自己的工作畫面
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    const e0=S.staff&&S.staff[0];if(e0){if(e0.r==='host')S.hostStation=e0.k;if(e0.r==='cadre')stab.cadre=e0.k;role=e0.r}else{pin.v='';pin.err='';role='staffLogin'}
+    try{$('#role').value=role}catch(e){}return}
   if(location.hash==='#join'&&!S.joined){role='onboard';ob.station='pre';ob.mode='new';$('#role').value='onboard'}memberGate()}
 // 創友會系統串接：網址帶 #m-{屆別}-{姓名}（兩段各自 encodeURIComponent）→ 自動帶入並領護照，不用再輸入
 const CN_NUM={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,十一:11,十二:12,十三:13,十四:14};
