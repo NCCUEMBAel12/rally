@@ -1587,8 +1587,10 @@ function rHost(){
    ${k==='golf'&&puttOn()?`<div class="subtabs" style="margin:0">${[['qr','攤位 QR'],['scan','推桿確認'+(pend.length?`（${pend.length}）`:'')]].map(([m,l])=>`<button aria-selected="${m===mode}" data-hm="${m}">${l}</button>`).join('')}</div>`:''}
    ${FIRE&&giftLeft()<=30?`<div class="err" style="font-weight:700;font-size:16px">${giftLeft()<=0?'小禮已送完。請告訴參加者：仍可集章、玩小遊戲，但沒有小禮了。':`小禮只剩 ${giftLeft()} 份${giftWait()?`，已有 ${giftWait()} 人集滿待領`:''}。請提醒參加者：現在才開始可能領不到。`}</div>`:''}
    <div class="panel stack" style="--c:${s.c}" id="hp"></div>
+   <details class="more" id="hmore" ${stab.hostMore?'open':''}><summary>關主自己看：本關人數、人氣排名</summary><div class="stack" style="margin-top:10px">
    ${heatCard(k)}
    <div class="panel who"><div><div class="lbl">想加入本社</div><div style="font-weight:700;font-size:19px">${S.leads.filter(l=>l.club===k).length} 人留下 LINE</div></div><span class="muted" style="font-size:14px">名單在「社團幹部」</span></div>
+   </div></details>
    ${!FIRE&&roster().length?`<div class="panel stack">${stab.hostPass?`<h3>手動放行</h3>${passHTML('hp2')}`:`<button class="fold" id="hpo">名冊比對不到？手動放行<span>›</span></button>`}</div>`:''}
    <div class="lbl proto">原型：切換關卡</div>
    <div class="chips proto">${KEYS.map(x=>`<button class="small-btn" data-hs="${x}" ${x===k?'style="border-color:var(--ink);font-weight:700"':''}>${ST[x].name}</button>`).join('')}</div>
@@ -1597,8 +1599,11 @@ function rHost(){
   main.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{S.hostStation=b.dataset.hs;stab.hostSel=null;stab.hostMsg=null;save();render()});
   main.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{stab.host=b.dataset.hm;stab.hostMsg=null;render()});
   const hp=$('#hp');
+  {const hm=$('#hmore');if(hm)hm.ontoggle=()=>{stab.hostMore=hm.open}} // 記住展開狀態，畫面自動更新時不會收回去
   if(mode==='qr'){
-    hp.innerHTML=FIRE?`<div style="font-weight:700;font-size:19px;text-align:center">請參加者輸入這 4 個數字</div>
+    if(FIRE)hp.style.border='4px solid '+BADGE[k].bg; // 外框用社團色，遠遠就看得出是哪個社團
+    hp.innerHTML=FIRE?`<div style="display:flex;align-items:center;justify-content:center;gap:12px;background:${BADGE[k].bg};color:${k==='dragon'?'#3A2400':'#fff'};border-radius:14px;padding:10px 14px"><img src="${MASC[k]}" alt="" style="width:54px;height:54px;border-radius:50%;background:#fff;object-fit:cover;flex:none"><div style="min-width:0;line-height:1.15"><div style="font-size:14px;font-weight:700;letter-spacing:.12em;opacity:.9">這裡是</div><div style="font-family:var(--f-display);font-weight:900;font-size:clamp(30px,9.5vw,44px)">${s.name}</div></div></div>
+     <div style="font-weight:700;font-size:19px;text-align:center">請輸入${s.name}的挑戰碼</div>
      <div class="mono bigtk" id="tk" aria-label="挑戰碼"></div><div class="countdown"><div id="cd"></div></div>
      <div class="hqrow"><div class="qrbox" id="hq"></div><div class="muted" style="font-size:15px">也可以用手機相機掃這個 QR Code。<br>每 30 秒換碼；輸入一次整場有效</div></div>`
     :`<div style="font-weight:700;font-size:19px;text-align:center">請用手機相機掃這個 QR</div><div class="qrbox" id="hq"></div><div class="countdown"><div id="cd"></div></div>
