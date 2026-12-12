@@ -713,7 +713,7 @@ const sayHTML=(k,t,bob)=>`<div class="say"><img class="masc ${bob?'bob':''}" src
 const cohortCode=c=>{const m=/^創(\d+)$/.exec(c||'');return m?String(m[1]).padStart(2,'0'):'00'}; // 創N → 兩位數；師長、班媽/輔導員、嘉賓 → 00
 const TITLES=['巡禮新手','初試身手','只差臨門一腳','集章達人'];
 const tmin=t=>{const a=t.split(':');return a[0]*60+ +a[1]};
-const startHM=()=>S.startHM||'17:30',endHM=()=>S.endHM||'18:40'; // 活動開放與結束時間
+const startHM=()=>S.startHM||'17:30',endHM=()=>S.endHM||'18:30'; // 活動開放與結束時間
 const LUCKY_ON=false; // 幸運兒（第 N 位集滿加碼禮）功能開關：false＝全站隱藏，要恢復改成 true
 const luckyList=()=>LUCKY_ON?(S.lucky||[50,100,150]):[]; // 第 N 位集滿的幸運兒
 const fullCount=()=>S.base.full+Object.values(S.players).filter(x=>cnt(x)===3).length;
