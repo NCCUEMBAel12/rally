@@ -31,6 +31,7 @@
   color-scheme:light; /* 永遠淺色，不跟隨系統深色模式 */
 }
 html,body{height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%} /* 連點按鈕（例如 PIN 鍵盤）不會觸發放大；雙指縮放仍可用 */
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -378,7 +379,7 @@ th{font-weight:500;color:var(--muted);font-size:14px}
 .rinfo b{font-family:var(--f-display);font-size:26px;color:var(--dragon)}
 .foc .tile{font-size:38px}
 @media (prefers-reduced-motion:reduce){.rboat{transition:none}.rboat.stroke,.rw{animation:none}}
-#swbar{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none;flex:none}
+#swbar{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none;flex:none;min-width:0;max-width:100%}
 #swbar::-webkit-scrollbar{display:none}
 #swbar button{flex:1 0 auto;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:14.5px;font-weight:700;white-space:nowrap}
 #swbar button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
