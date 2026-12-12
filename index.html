@@ -515,6 +515,7 @@ details.more{border:1.5px dashed var(--line,#D8D2C4);border-radius:14px;padding:
 body.hostbg{background:var(--hb)}body.hostbg header{display:none}body.hostbg main{padding-top:max(12px,env(safe-area-inset-top,0px))}
 body.hostbg details.more{background:rgb(255 255 255 / .94);border:0;padding-bottom:2px}body.hostbg details.more[open]{padding-bottom:12px}
 body.hostbg #swbar{padding-top:10px}
+.htitle{text-align:center;color:var(--hf);font-size:13px;font-weight:500;letter-spacing:.12em;line-height:1.3;opacity:.95}.htitle b{display:block;font-family:var(--f-display);font-size:24px;font-weight:700;letter-spacing:.06em}
 .hhero{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--hf);padding:2px 0}
 .hhero img{height:min(176px,22dvh);width:auto;flex:none;filter:drop-shadow(0 0 10px rgb(255 255 255 / .85)) drop-shadow(0 6px 8px rgb(0 0 0 / .22))}
 .hhero div{min-width:0}.hhero small{display:block;font-size:15px;font-weight:700;letter-spacing:.16em;opacity:.92}
@@ -1593,7 +1594,7 @@ function rHost(){
   const k=S.hostStation,s=ST[k],mode=k==='golf'&&puttOn()&&stab.host==='scan'?'scan':'qr';
   const pend=Object.entries(S.pending).filter(([t,v])=>v.k===k);
   main.innerHTML=`<div class="stack">
-   ${FIRE?`<div class="hhero"><img src="${FULL[k]}" alt="${s.name}吉祥物"><div><small>這裡是</small><b style="white-space:nowrap${s.name.length>3?';font-size:clamp(30px,9.6vw,46px)':''}">${s.name}</b><span>過關拿徽章</span></div></div>`:roleBar('關主・'+s.name,k==='golf'&&puttOn()?'出示 QR、確認推桿有沒有進':(FIRE?'把挑戰碼給參加者看就好':'出示 QR 給參加者掃就好'),BADGE[k].bg,k)}
+   ${FIRE?`<div class="htitle">政大創業主班友好協會<b>社團巡禮</b></div><div class="hhero"><img src="${FULL[k]}" alt="${s.name}吉祥物"><div><small>這裡是</small><b style="white-space:nowrap${s.name.length>3?';font-size:clamp(30px,9.6vw,46px)':''}">${s.name}</b><span>過關拿徽章</span></div></div>`:roleBar('關主・'+s.name,k==='golf'&&puttOn()?'出示 QR、確認推桿有沒有進':(FIRE?'把挑戰碼給參加者看就好':'出示 QR 給參加者掃就好'),BADGE[k].bg,k)}
    ${k==='golf'&&puttOn()?`<div class="subtabs" style="margin:0">${[['qr','攤位 QR'],['scan','推桿確認'+(pend.length?`（${pend.length}）`:'')]].map(([m,l])=>`<button aria-selected="${m===mode}" data-hm="${m}">${l}</button>`).join('')}</div>`:''}
    ${FIRE&&giftLeft()<=30?`<div class="err" style="font-weight:700;font-size:16px">${giftLeft()<=0?'小禮已送完。請告訴參加者：仍可集章、玩小遊戲，但沒有小禮了。':`小禮只剩 ${giftLeft()} 份${giftWait()?`，已有 ${giftWait()} 人集滿待領`:''}。請提醒參加者：現在才開始可能領不到。`}</div>`:''}
    <div class="panel stack" style="--c:${s.c}" id="hp"></div>
