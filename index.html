@@ -1055,9 +1055,9 @@ function rStations(){
      <span class="chip ${d?'done':''}">${d?'已過關 ✓':'未過關'}</span></div>
     <div class="modes" ${d&&miniOf(k)?'hidden':''}>${ms.filter(x=>d||ms.length<2||x[0]==='quiz').map(([m,n,dd])=>`<div class="mode"><b style="color:var(--c)">${n}</b><span class="muted">${dd}</span></div>`).join('')}</div>
     ${d&&miniOf(k)?`<div class="bonus"><span class="lbl">加碼・不影響集章</span><button onclick="playMini('${k}')">${miniOf(k)[1]}${bestTxt(k)?`<small>${bestTxt(k).replace('最佳','').trim()}</small>`:''}<i>›</i></button><button onclick="playMini('${k}','expert')">達人挑戰${bestTxt(k+'Q')?`<small>${bestTxt(k+'Q').replace('最佳','').trim()}</small>`:''}<i>›</i></button></div>`:`<button class="${d?'small-btn':'btn'}" ${d?'':`style="background:${BADGE[k].bg};border-color:${BADGE[k].bg};color:${k==='dragon'?'#3A2400':'#fff'};min-height:50px;font-size:17px"`} onclick="scan('${k}')">${d?'已過關，再玩一次':(p.entered||{})[k]?'繼續挑戰（已掃過碼，不用重掃）':FIRE?'輸入挑戰碼':'去挑戰（原型：模擬掃碼）'}</button>`}</div>`}).join('')}
-   <button class="stafflink" id="stf">${staffList().length?'新增工作身分':'我是工作人員（關主／兌換台／社團幹部）'}</button></div>`;
+   ${staffEntryOn()?`<button class="stafflink" id="stf">${staffList().length?'新增工作身分':'我是工作人員（關主／兌換台／社團幹部）'}</button>`:''}</div>`;
   {const st=main.firstElementChild,tb=$('#tabbar');st.style.setProperty('--tbh',(innerHeight-tb.getBoundingClientRect().top)+'px');st.style.minHeight=Math.max(0,tb.getBoundingClientRect().top-st.getBoundingClientRect().top-6)+'px'} // 「我是工作人員」固定貼在頁尾
-  $('#stf').onclick=()=>{pin.v='';pin.err='';role='staffLogin';$('#role').value='staffLogin';render()};
+  if($('#stf'))$('#stf').onclick=()=>{pin.v='';pin.err='';role='staffLogin';$('#role').value='staffLogin';render()};
 }
 function scan(k){
   const p0=me();p0.entered=p0.entered||{};
@@ -1500,15 +1500,15 @@ function rOnboard(){
     main.innerHTML=`<div class="stack">${cover}
      ${fx.metaLoaded?`<div class="panel stack" style="text-align:center"><div class="lbl" style="color:var(--gold)">尚未開放</div><h3>12/16 活動當天開放登入</h3>
       <div class="muted" style="font-size:15px">當天再打開這個連結，點自己的名字就能登入，到攤位開始闖關。</div></div>`:`<div class="panel stack" style="text-align:center"><div class="muted" style="font-size:16px">連線中…</div></div>`}
-     <button class="stafflink" id="ostaff">工作人員登入</button></div>`;
-    $('#ostaff').onclick=()=>{pin.v='';pin.err='';role='staffLogin';render()};return}
+     ${staffEntryOn()?'<button class="stafflink" id="ostaff">工作人員登入</button>':''}</div>`;
+    if($('#ostaff'))$('#ostaff').onclick=()=>{pin.v='';pin.err='';role='staffLogin';render()};return}
   if(ob.mode==='new'){
     // 有名冊：打字找名字，或選屆別後點名字；名單上沒有的人自己填
     const R=roster(),useR=R.length>0&&!ob.manual&&!ob.from,cl=c=>c==='師長'?'師長貴賓':c;
     const coverS=cover.replace(/<img class="banner"[^>]*>/,''); // 點名字的頁面不放大圖，姓名欄一打開就看得到
     const head=pre?`<div><div class="lbl" style="color:var(--gold)">當天提早登入</div><h3>先登入，${startHM()} 開放後到攤位直接開玩</h3></div>`:`<div class="station" style="--c:${s.c};grid-template-columns:44px 1fr"><div class="ic" style="width:44px;height:44px">${ico(ob.station)}</div><div style="min-width:0"><div class="lbl">你掃描的是</div><h3>${s.name}${SUB(ob.station)}攤位</h3></div></div>`;
     const foot=`<button class="small-btn" id="orc">換了手機或瀏覽器？找回我的集章紀錄</button>
-     </div>${FIRE?`<div class="muted" style="font-size:14px;text-align:center">已經登入過？用同一支手機、同一個瀏覽器打開，就會直接回到我的集章。</div><button class="stafflink" id="ostaff">工作人員登入</button>`:''}${demo}</div>`;
+     </div>${FIRE?`<div class="muted" style="font-size:14px;text-align:center">已經登入過？用同一支手機、同一個瀏覽器打開，就會直接回到我的集章。</div>${staffEntryOn()?'<button class="stafflink" id="ostaff">工作人員登入</button>':''}`:''}${demo}</div>`;
     const doJoin=(cohort,name)=>{
       if(!cohort){ob.err='請選擇屆別';return rOnboard()}
       if(!name){ob.err='請填姓名';return rOnboard()}
@@ -1884,6 +1884,9 @@ function gameBoardHTML(k){
       ${B.mine<0?(open?`<button class="small-btn" onclick="playMini('${k}','${mode}')">來挑戰 ›</button>`:`<div class="muted" style="font-size:13px">過關後解鎖</div>`):B.mine>0?`<button class="small-btn" onclick="playMini('${k}','${mode}')">再挑戰 ›</button>`:''}</div>`}).join('')}
 const regOn=()=>!!S.regOn;
 const CYH_URL='https://alumni-site-1045151647279.asia-east1.run.app/events/093501da3c7342c9b063?v=2ami5u'; // 創友會系統 12/16 活動頁（預設值，後台可改）
+// 工作人員入口：後台可隱藏，隱藏後工作人員改用 …/#staff 進入；已登入過工作身分的手機不受影響
+const staffEntryOn=()=>!S.staffHide||!!(S.staff&&S.staff.length);
+const STAFF_URL=location.origin+location.pathname+'#staff';
 const cyhUrl=()=>''; // 12/16 改為紙本報到：不再顯示「前往創友會報到」
 const joinOpen=()=>!FIRE||!!S.joinOpen; // 正式版：管理後台打開「開放登入」之後才能領（試玩版不受限）
 const screenOn=()=>!!S.screenOn;
@@ -2209,7 +2212,11 @@ function rAdmin(){
     }else if(st==='time'){
       const nowT=Date.now(),on=!!(S.startAt||S.endAt),at=v=>{const a=v.split(':'),d=new Date();d.setHours(+a[0],+a[1],0,0);return d.getTime()};
       const state=!on?'倒數尚未啟用':S.startAt&&nowT<S.startAt?`已啟用，距離開放還有 ${fmtLeft(S.startAt-nowT)}`:S.endAt&&nowT<S.endAt?`進行中，距離結束還有 ${fmtLeft(S.endAt-nowT)}`:'今天的活動時間已結束';
-      ad.innerHTML=`${tabs}${FIRE?`<div class="panel stack" style="border:2px solid ${joinOpen()?'var(--ok)':'var(--gold)'}"><div class="who"><div><h3>開放登入</h3><div class="muted" style="font-size:14px">${joinOpen()?'目前開放：打開連結就能登入':'目前關閉：打開連結只會看到「12/16 活動當天開放登入」，工作人員登入不受影響'}</div></div><button class="small-btn" id="jot">${joinOpen()?'關閉':'開放'}</button></div></div>`:''}<div class="panel stack"><h3>活動時間</h3>
+      ad.innerHTML=`${tabs}${FIRE?`<div class="panel stack" style="border:2px solid ${joinOpen()?'var(--ok)':'var(--gold)'}"><div class="who"><div><h3>開放登入</h3><div class="muted" style="font-size:14px">${joinOpen()?'目前開放：打開連結就能登入':'目前關閉：打開連結只會看到「12/16 活動當天開放登入」，工作人員登入不受影響'}</div></div><button class="small-btn" id="jot">${joinOpen()?'關閉':'開放'}</button></div></div>
+       <div class="panel stack"><div class="who"><div><h3>工作人員入口</h3><div class="muted" style="font-size:14px">${S.staffHide?'目前隱藏：頁面上看不到「工作人員登入」，畫面比較單純':'目前顯示：登入頁和巡禮分頁下方有「工作人員登入」'}</div></div><button class="small-btn" id="sht">${S.staffHide?'顯示':'隱藏'}</button></div>
+        <div class="muted" style="font-size:14px">隱藏後，工作人員請用這個專用連結進入（已經登入過工作身分的手機不受影響）：</div>
+        <div class="mono" style="font-size:13px;word-break:break-all;background:var(--paper);border-radius:8px;padding:8px 10px">${STAFF_URL}</div>
+        <button class="small-btn" id="shc">複製工作人員連結</button></div>`:''}<div class="panel stack"><h3>活動時間</h3>
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="stt">開放<input type="time" id="stt" value="${startHM()}" style="font-size:20px"></label><label for="et">結束<input type="time" id="et" value="${endHM()}" style="font-size:20px"></label></div>
        <button class="btn" id="es">${on?'更新時間':'儲存並啟用倒數（今天）'}</button>
        <div style="font-weight:700">${state}</div>
@@ -2225,6 +2232,8 @@ function rAdmin(){
       if($('#cys'))$('#cys').onclick=()=>{const v=$('#cyu').value.trim();if(!/^https:\/\/\S+$/.test(v)){toast('請貼上 https:// 開頭的完整連結');return}S.cyhUrl=v;save();toast('已儲存報到連結');render()};
       if($('#cyx'))$('#cyx').onclick=()=>{S.cyhUrl='';save();toast('已清除報到連結');render()};
       if($('#jot'))$('#jot').onclick=()=>{S.joinOpen=!S.joinOpen;save();toast(S.joinOpen?'已開放登入':'已關閉登入');render()};
+      if($('#sht'))$('#sht').onclick=()=>{S.staffHide=!S.staffHide;save();toast(S.staffHide?'已隱藏工作人員入口':'已顯示工作人員入口');render()};
+      if($('#shc'))$('#shc').onclick=()=>copyText(STAFF_URL,'工作人員連結');
     }else{
       ad.innerHTML=`${tabs}<div class="panel stack"><h3>遊戲規則</h3>
        <div style="font-size:15px" class="stack"><div>活動時間：${startHM()} 開放，${endHM()} 結束</div><div>三關都是：第一次一律先問答（3 題對 2 題）過關拿徽章；過關後解鎖小遊戲和達人挑戰（題庫連續作答，答錯就結束），純娛樂、不重複蓋章</div><div>高球會小遊戲：切球挑戰（照目標碼數上桿、桿面擺正，3 球 2 球上果嶺）${puttOn()?'；另可加碼實體推桿（隨機 2／3／5 碼）':''}</div><div>桃園幫小遊戲：接桃子（${CATCH_SEC} 秒內接 ${CATCH_GOAL} 顆，爛桃子扣 1 顆）</div><div>創友一條龍小遊戲：雙手同步划龍舟，划到終點比秒數，和兩艘電腦對手比名次；完美同步一槳衝更遠</div><div>攤位 QR 每 30 秒換碼，掃碼當下接受目前和上一個碼（最長 60 秒）</div><div>掃過一次，這一關整場有效：重玩、換玩法都不用重掃</div></div></div>
@@ -2250,7 +2259,7 @@ function rAdmin(){
    只有在網站版（config.js 設定 RALLY_MODE='fire'）才會啟用；預覽版維持單機原型。
    資料分工：自己的護照即時同步；排行榜讀工作人員手機定時發布的快照；兌換台／後台／幹部的手機讀全部護照。 */
 const SYNCK=['badges','best','perfect','dragonT','fullAt','pre'];           // 護照裡會同步到伺服器的欄位（entered 由 fireEnter 單獨寫）
-const SETK=['startAt','endAt','startHM','endHM','giftTotal','lucky','regOn','screenOn','joinOpen','cyhUrl','links','customQ','roster']; // 全場共用的活動設定
+const SETK=['startAt','endAt','startHM','endHM','giftTotal','lucky','regOn','screenOn','joinOpen','cyhUrl','links','customQ','roster','staffHide']; // 全場共用的活動設定
 const mkCode=()=>String(Math.floor(Math.random()*10000)).padStart(4,'0'); // 挑戰碼：4 位數字
 const okCode=v=>/^\d{4}$/.test(v||'');
 const FD=(...p)=>FBS.doc(fx.db,...p);
@@ -2501,7 +2510,8 @@ function softRender(){clearTimeout(srT);srT=setTimeout(()=>{
 
 if(FIRE)fireBoot();
 // 分享連結加 #join：這支手機還沒領過護照就直接進首次領取頁
-function joinGate(){if(location.hash==='#join'&&!S.joined){role='onboard';ob.station='pre';ob.mode='new';$('#role').value='onboard'}memberGate()}
+function joinGate(){if(location.hash==='#staff'){pin.v='';pin.err='';role='staffLogin';try{$('#role').value='staffLogin'}catch(e){}return}
+  if(location.hash==='#join'&&!S.joined){role='onboard';ob.station='pre';ob.mode='new';$('#role').value='onboard'}memberGate()}
 // 創友會系統串接：網址帶 #m-{屆別}-{姓名}（兩段各自 encodeURIComponent）→ 自動帶入並領護照，不用再輸入
 const CN_NUM={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,十一:11,十二:12,十三:13,十四:14};
 function memberCohort(c){c=String(c||'').trim().replace(/\s/g,'');const d=normCohort(c);if(d)return d;
