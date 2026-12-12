@@ -511,6 +511,8 @@ details.selfill summary{font-size:15px}
 .bonus button i{font-style:normal;opacity:.5}
 .plinks{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 details.more{border:1.5px dashed var(--line,#D8D2C4);border-radius:14px;padding:0 12px}
+/* 報名頁的封面卡已經有會徽和「社團巡禮」大標：上方標題列不重複顯示 */
+.app:has(main .cover) header{display:none}.app:has(main .cover) main{padding-top:max(14px,env(safe-area-inset-top,0px))}
 /* 關主畫面：整頁社團色滿版，吉祥物放大 */
 body.hostbg{background:var(--hb)}body.hostbg header{display:none}body.hostbg main{padding-top:max(12px,env(safe-area-inset-top,0px))}
 body.hostbg details.more{background:rgb(255 255 255 / .94);border:0;padding-bottom:2px}body.hostbg details.more[open]{padding-bottom:12px}
