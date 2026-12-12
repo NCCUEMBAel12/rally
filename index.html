@@ -2031,7 +2031,7 @@ function verify(code){
   if(!p)return{ok:false,h:`查無 ${d.padStart(3,'0')} 號`,m:'請再確認一次參加者畫面上的號碼。'};
   if(p.redeemed)return{ok:false,h:'已經兌換過',m:`${p.name} 已於 ${p.redeemed} 領取，每人限領一次。`};
   const n=cnt(p);if(n<3)return{ok:false,h:`只集了 ${n} 章`,m:`還差：${KEYS.filter(k=>!p.badges[k]).map(k=>ST[k].name).join('、')}`};
-  if(giftTotal()-redCount()<=0)return{ok:false,h:'禮物已發完',m:'請通知主辦，或到管理後台調整獎品數量。'};
+  if(giftLeft()<=0)return{ok:false,h:'禮物已發完',m:'現場如果還有禮物，請按上方「校正剩餘數量」輸入實際份數。'};
   p.redeemed=now();S.redeemLog.unshift({no:rno(id),name:p.name,t:p.redeemed});return{ok:true,pid:id,pending:FIRE?1:0,h:FIRE?'確認中…':'兌換成功 ✓',m:`${rno(id)} 號 ${p.name}（${p.cohort||''}）・第 ${redCount()} 位領獎`,lucky:p.lucky?p.rank:0,say:p.lucky?`第 ${p.rank} 位幸運兒，請加發加碼禮！`:pickOne(['恭喜集滿三章！','三關全破，太厲害了！','禮物請收好，社團見！','歡迎常來社團玩！'])};
 }
 
@@ -2049,7 +2049,7 @@ function rAdmin(){
      <div class="kpis"><div class="panel kpi"><div class="lbl">已報名</div><div class="n">${players}</div><div class="muted" style="font-size:14px">${est} 人的 ${Math.round(players/est*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">集滿 3 章</div><div class="n">${full}</div><div class="muted" style="font-size:14px">完成率 ${Math.round(full/players*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">已兌換</div><div class="n">${red}</div><div class="muted" style="font-size:14px">待兌換 ${full-red} 人</div></div>
-     <div class="panel kpi"><div class="lbl">禮物庫存</div><div class="n">${giftTotal()-red}</div><div class="muted" style="font-size:14px">共 ${giftTotal()} 份</div></div></div>
+     <div class="panel kpi"><div class="lbl">禮物庫存</div><div class="n">${giftLeft()}</div><div class="muted" style="font-size:14px">${giftAdjOk()?'兌換台已依現場校正':`共 ${giftTotal()} 份`}</div></div></div>
      <div class="panel stack"><h3>三關人氣賽</h3>${per.map(([k,v],i)=>`<div class="bar" style="--c:${BADGE[k].bg};grid-template-columns:122px 1fr 40px"><span style="${i?'':'font-weight:700'}">${i+1}. ${ST[k].name}</span><div class="t"><div style="width:${v/players*100}%"></div></div><span class="mono">${v}</span></div>`).join('')}
       <div class="muted" style="font-size:14px">人次最低的關卡可能排隊或太難，可請關主調整。</div></div>`;
     {const d=$('#stf');if(d){d.ontoggle=()=>{stab.stfOpen=d.open};$('#stfb').onclick=()=>{$('#stfb').disabled=true;fireStaffSeen().then(r=>{stab.stf=r;stab.stfOpen=true;render()}).catch(e=>{console.warn(e);stab.stf={err:e&&e.code==='permission-denied'?'資料庫規則不允許後台讀取工作人員登入紀錄，需要更新規則才能使用這項功能。':'讀取失敗，請確認網路後再試。'};stab.stfOpen=true;render()})}}}
