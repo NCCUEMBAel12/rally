@@ -2036,13 +2036,14 @@ function rAdmin(){
     const per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
     const est=roster().length||200,ckd=new Date();ckd.setHours(0,0,0,0);
     const CK=FIRE?[[roster().length>0,roster().length?`名冊 ${roster().length} 人`:'名冊還沒匯入（設定 → 會員名冊）'],[!!S.joinOpen,S.joinOpen?'報名：已開放':'報名：未開放（設定 → 活動時間）'],[!!(S.endAt&&S.endAt>=ckd.getTime()),S.endAt&&S.endAt>=ckd.getTime()?`倒數：今天 ${startHM()}–${endHM()} 已啟用`:'倒數：今天還沒啟用（設定 → 活動時間 → 儲存）'],[!!S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k]),S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k])?'PIN：已全部更改':'PIN：還有預設值沒改（設定 → 規則與重設）']]:[];
-    ad.innerHTML=`${FIRE?`<details class="panel" ${CK.every(c=>c[0])?'':'open'}><summary style="font-weight:700;font-size:16px">正式前檢查　${CK.filter(c=>c[0]).length}/${CK.length} 完成</summary><div class="stack" style="gap:4px;margin-top:8px;font-size:15px">${CK.map(c=>`<div style="color:${c[0]?'var(--ok)':'var(--bad)'}">${c[0]?'✓':'！'} ${c[1]}</div>`).join('')}<div class="muted" style="font-size:14px">目前有 ${ps.length} 人報名；彩排留下的請在來賓進場前清空（設定 → 規則與重設）。</div></div></details>`:''}<div class="muted" style="font-size:14px">${FIRE?'即時數字':'數字含範例資料<span class="ex">範例</span>'}，${roster().length?'名冊':'預估參加'} ${est} 人</div>
+    ad.innerHTML=`${FIRE?`<details class="panel" ${CK.every(c=>c[0])?'':'open'}><summary style="font-weight:700;font-size:16px">正式前檢查　${CK.filter(c=>c[0]).length}/${CK.length} 完成</summary><div class="stack" style="gap:4px;margin-top:8px;font-size:15px">${CK.map(c=>`<div style="color:${c[0]?'var(--ok)':'var(--bad)'}">${c[0]?'✓':'！'} ${c[1]}</div>`).join('')}<div class="muted" style="font-size:14px">目前有 ${ps.length} 人報名；彩排留下的請在來賓進場前清空（設定 → 規則與重設）。</div></div></details>`:''}${FIRE?`<details class="panel" id="stf" ${stab.stfOpen?'open':''}><summary style="font-weight:700;font-size:16px">工作人員登入狀況${stab.stf&&stab.stf.g?`　${Object.values(stab.stf.g).reduce((t,a)=>t+a.length,0)} 筆`:''}</summary><div class="stack" style="gap:6px;margin-top:8px;font-size:15px">${stab.stf&&stab.stf.err?`<div class="err">${stab.stf.err}</div>`:stab.stf&&stab.stf.g?[['golf','高球會'],['tao','桃園幫'],['dragon','創友一條龍'],['redeem','兌換台'],['admin','管理後台']].map(([k,l])=>{const a=stab.stf.g[k]||[],nm=a.filter(Boolean),un=a.length-nm.length;return `<div><b>${l}</b>　${a.length} 支手機${a.length?`<div class="muted" style="font-size:14px">${nm.map(escA).join('、')}${un?(nm.length?'、':'')+`${un} 支還沒報名（看不到名字）`:''}</div>`:''}</div>`}).join('')+`<div class="muted" style="font-size:13px">只列今天登入過的手機。名字來自同一支手機報名的人；社團的關主和幹部用同一組 PIN，所以算在一起。</div>`:'<div class="muted">按下面的按鈕查看</div>'}<button class="small-btn" id="stfb">${stab.stf&&stab.stf.g?'重新整理':'查看誰登入了'}</button></div></details>`:''}<div class="muted" style="font-size:14px">${FIRE?'即時數字':'數字含範例資料<span class="ex">範例</span>'}，${roster().length?'名冊':'預估參加'} ${est} 人</div>
      <div class="kpis"><div class="panel kpi"><div class="lbl">已報名</div><div class="n">${players}</div><div class="muted" style="font-size:14px">${est} 人的 ${Math.round(players/est*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">集滿 3 章</div><div class="n">${full}</div><div class="muted" style="font-size:14px">完成率 ${Math.round(full/players*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">已兌換</div><div class="n">${red}</div><div class="muted" style="font-size:14px">待兌換 ${full-red} 人</div></div>
      <div class="panel kpi"><div class="lbl">禮物庫存</div><div class="n">${giftTotal()-red}</div><div class="muted" style="font-size:14px">共 ${giftTotal()} 份</div></div></div>
      <div class="panel stack"><h3>三關人氣賽</h3>${per.map(([k,v],i)=>`<div class="bar" style="--c:${BADGE[k].bg};grid-template-columns:122px 1fr 40px"><span style="${i?'':'font-weight:700'}">${i+1}. ${ST[k].name}</span><div class="t"><div style="width:${v/players*100}%"></div></div><span class="mono">${v}</span></div>`).join('')}
       <div class="muted" style="font-size:14px">人次最低的關卡可能排隊或太難，可請關主調整。</div></div>`;
+    {const d=$('#stf');if(d){d.ontoggle=()=>{stab.stfOpen=d.open};$('#stfb').onclick=()=>{$('#stfb').disabled=true;fireStaffSeen().then(r=>{stab.stf=r;stab.stfOpen=true;render()}).catch(e=>{console.warn(e);stab.stf={err:e&&e.code==='permission-denied'?'資料庫規則不允許後台讀取工作人員登入紀錄，需要更新規則才能使用這項功能。':'讀取失敗，請確認網路後再試。'};stab.stfOpen=true;render()})}}}
   }else if(t==='report'){
     const full=cohortBoard(),top3=full.slice(0,3),players=S.base.players+ps.length,fullN=fullCount(),red=redCount(),per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
     const fast=ps.filter(x=>cnt(x)===3).map(x=>{const ts=KEYS.map(k=>tmin(x.badges[k]));return[x,Math.max(...ts)-Math.min(...ts)]}).sort((a,b)=>a[1]-b[1])[0];
@@ -2429,6 +2430,12 @@ async function fireRecover(cohort,name,rec){
     if(fx.pend){const e=fx.pend;fx.pend=null;fireEnter(e.k,e.t)}
   }catch(e){console.warn('[rally] recover',e);fail('網路不穩，請再試一次')}
 }
+// 管理後台：今天有哪些手機用工作人員 PIN 登入過；名字取自同一支手機報名的人
+async function fireStaffSeen(){const d0=new Date();d0.setHours(0,0,0,0);const out={t:Date.now(),g:{}},own={};
+  Object.values(S.players).forEach(p=>{if(p&&p.owner&&p.name)own[p.owner]=(p.cohort?p.cohort+' ':'')+p.name});
+  const qs=await withTimeout(FBS.getDocs(FBS.collection(fx.db,'staff')),9000);
+  qs.forEach(d=>{const v=d.data()||{};if(!(v.at>=d0.getTime()))return;Object.keys(v.r||{}).forEach(k=>{(out.g[k]=out.g[k]||[]).push(own[d.id]||'')})});
+  return out}
 // 釋放一本護照：名字被別人點走、或本人換手機又沒有找回碼時用。刪除後名字可以重新領取
 async function fireRelease(pid){const p=S.players[pid]||{},b=FBS.writeBatch(fx.db);b.delete(FD('players',pid));b.delete(FD('priv',pid));b.delete(FD('claims',p.ck||ckOf(p.cohort||'',p.name||'')));await withTimeout(b.commit(),9000)}
 /* ---------- 管理後台：清除全部資料（測試完歸零用） ---------- */
