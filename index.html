@@ -332,6 +332,9 @@ th{font-weight:500;color:var(--muted);font-size:14px}
 .ct-p.bad{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 48%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%2234%25%22 cy=%2232%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23B3A489%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%2377664E%22/%3E%3Cstop offset=%221%22 stop-color=%22%234E4233%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M22 12 L21 5%22 stroke=%22%237A5230%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M22 10 C22 4 28 1 35 2 C34 8 29 11 22 10Z%22 fill=%22%2377753F%22/%3E%3Cpath d=%22M22 46 C8 41 2 31 2 22 C2 13 9 8 15 8 C18 8 21 9.5 22 12 C23 9.5 26 8 29 8 C35 8 42 13 42 22 C42 31 36 41 22 46Z%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M22 12 C18.5 21 18.5 32 22 43%22 fill=%22none%22 stroke=%22%233A3025%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 opacity=%22.7%22/%3E%3Ccircle cx=%2213%22 cy=%2226%22 r=%223%22 fill=%22%233A3025%22 opacity=%22.55%22/%3E%3Ccircle cx=%2230%22 cy=%2233%22 r=%222.4%22 fill=%22%233A3025%22 opacity=%22.55%22/%3E%3Ccircle cx=%2231%22 cy=%2219%22 r=%221.8%22 fill=%22%233A3025%22 opacity=%22.5%22/%3E%3C/svg%3E")}
 .ct-p.bad::after{content:"爛";position:absolute;inset:10px 0 0 0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
 .ct-pop{position:absolute;bottom:112px;transform:translateX(-50%);font-family:var(--f-display);font-size:26px;animation:ctpop .6s ease-out forwards;pointer-events:none}
+.fb.mile{background:#FFF1C9;color:#8A5A00;text-align:center;font-size:19px;animation:milepop .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes milepop{0%{transform:scale(.7);opacity:0}100%{transform:none}}
+.xbar.pop b{animation:xpop .35s ease-out}@keyframes xpop{50%{transform:scale(1.35)}}.xbar.hot b{color:#C8321E}
+@media (prefers-reduced-motion:reduce){.fb.mile,.xbar.pop b{animation:none}}
 .ct-pop.ok{color:#C8306A}.ct-pop.bad{color:#4E4233}.ct-pop.gold{color:#B07A00;font-size:30px;white-space:nowrap}
 .ct-p.gold{filter:sepia(1) saturate(4.5) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 7px #F2B705)}
 .ct-n small{font-size:15px;font-weight:700;color:#C8306A;margin-left:4px}
@@ -1232,11 +1235,20 @@ function gQuiz(k){
 /* 達人挑戰：過關後解鎖。整個題庫連續出題（沒看過的先出），答錯就結束，成績＝連對題數 */
 function gExpert(k){
   const g=$('#g'),p=me(),seen=(p.seen||{})[k]||[],all=qPool(k),QS=[...shuf(all.filter(q=>!seen.includes(q.q))),...shuf(all.filter(q=>seen.includes(q.q)))];g.classList.add('qfull');let i=0,right=0;
-  const end=()=>{const nb=recBest(k+'Q',right,false);game.big=[right,'題',right>=QS.length?'題庫全破！':right>=10?`${ST[k].name}達人！`:right>=5?'高手高手':'再挑戰一次',nb];finish(right>0,`連對 ${right} 題。`)};
-  const show=()=>{const q=QS[i];g.innerHTML=`<div class="xbar"><b>${right}</b><span>題連對</span><small>答錯就結束${bestTxt(k+'Q')?'・'+bestTxt(k+'Q'):''}</small></div>${q.club?`<span class="chip" style="align-self:flex-start;color:${ST[k].c};border-color:currentColor;font-weight:700">社團限定題</span>`:q.fun?'<span class="chip" style="align-self:flex-start;color:var(--gold);border-color:var(--gold)">趣味題</span>':''}<h3 class="q">${q.q}</h3><div class="fbslot" id="fb"></div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div>`;
+  const TIER=n=>n>=QS.length?'題庫全破！':n>=15?'神人等級！':n>=10?`${ST[k].name}達人！`:n>=5?'高手高手':n>=3?'手感來了':'';
+  const end=()=>{const nb=recBest(k+'Q',right,false);
+    // 結束畫面：和全場其他人的最佳紀錄比一比
+    const others=FIRE?Object.entries(S.players).filter(([i,x])=>i!==S.me&&x&&x.best&&x.best[k+'Q']!=null).map(([i,x])=>+x.best[k+'Q']):((typeof GAME_SAMPLE!=='undefined'&&GAME_SAMPLE[k+'Q'])||[]).map(r=>+r[2]);
+    let cmp='';if(right>0&&others.length>=3){const top=Math.max(...others),pct=Math.round(others.filter(v=>v<right).length/others.length*100);
+      cmp=`<small style="display:block;margin-top:2px;font-size:15px;font-weight:500;color:var(--muted)">${pct>=10?`贏過全場 ${pct}% 的人・`:''}${right>top?'目前全場第一！':right===top?'平全場最高紀錄！':`全場最高 ${top} 題，還差 ${top-right} 題`}</small>`}
+    game.big=[right,'題',(TIER(right)||'再挑戰一次')+cmp,nb];finish(right>0,`連對 ${right} 題。`)};
+  const show=()=>{const q=QS[i];g.innerHTML=`<div class="xbar ${right>=5?'hot':''}"><b>${right}</b><span>題連對</span><small>答錯就結束${bestTxt(k+'Q')?'・'+bestTxt(k+'Q'):''}</small></div>${q.club?`<span class="chip" style="align-self:flex-start;color:${ST[k].c};border-color:currentColor;font-weight:700">社團限定題</span>`:q.fun?'<span class="chip" style="align-self:flex-start;color:var(--gold);border-color:var(--gold)">趣味題</span>':''}<h3 class="q">${q.q}</h3><div class="fbslot" id="fb"></div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div>`;
     g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;g.querySelectorAll('.opt').forEach(x=>x.disabled=true);
       b.classList.add(j===q.a?'right':'wrong');g.querySelector(`[data-j="${q.a}"]`).classList.add('right');
-      if(j===q.a){right++;i++;$('#fb').innerHTML=`<div class="fb ok"><b style="margin:0">${right%5===0?`連對 ${right} 題！`:pickOne(['答對了！','漂亮！','繼續！','完全正確！'])}</b></div>`;game.qt=setTimeout(()=>{if(game&&game.phase==='play')i<QS.length?show():end()},700)}
+      if(j===q.a){right++;i++;const mile=right===3||right%5===0;
+        $('#fb').innerHTML=`<div class="fb ok ${mile?'mile':''}"><b style="margin:0">${mile?`連對 ${right} 題！${TIER(right)}`:pickOne(['答對了！','漂亮！','繼續！','完全正確！'])}</b></div>`;
+        if(mile){confetti([BADGE[k].bg,BADGE[k].ring,'#FFFFFF','#F2B705'],right>=10?90:right>=5?50:24,right>=10);drum(200+Math.min(right,15)*8);try{navigator.vibrate&&navigator.vibrate(right>=10?[30,40,30]:25)}catch(e){}}
+        {const xb=g.querySelector('.xbar');if(xb){xb.querySelector('b').textContent=right;xb.classList.remove('pop');void xb.offsetWidth;xb.classList.add('pop');xb.classList.toggle('hot',right>=5)}}game.qt=setTimeout(()=>{if(game&&game.phase==='play')i<QS.length?show():end()},mile?1100:700)}
       else{let gone=false;const go=()=>{if(gone)return;gone=true;clearTimeout(game.qt);end()};
         $('#fb').innerHTML=`<div class="fb bad" id="fbb" role="status"><b>答案是「${q.o[q.a]}」</b>${q.e}<div class="fbt"><i></i></div></div>`;
         $('#fbb').onclick=go;game.qt=setTimeout(go,2000)}})};
