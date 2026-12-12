@@ -14,9 +14,9 @@
 <link rel="icon" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Caveat:wght@700&display=swap" media="print" onload="this.media='all'">
 <script src="vendor/qrcode.min.js"></script>
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.bootmsg{display:grid;gap:12px;justify-items:center;text-align:center;padding:48px 20px;font-size:17px;color:#5F6B70}.bootmsg b{font-size:20px;color:#1D2A2F}.bootmsg button,#errbar button{font:inherit;font-weight:700;min-height:48px;padding:8px 22px;border-radius:12px;border:0;background:#1C2B4A;color:#fff}.bootdot{width:34px;height:34px;border-radius:50%;border:4px solid #E2DDD2;border-top-color:#1C2B4A;animation:bootspin .9s linear infinite}@keyframes bootspin{to{transform:rotate(360deg)}}#errbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:98;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#1D2A2F;color:#fff;border-radius:14px;padding:10px 12px;font-size:15px}#errbar button{min-height:40px;padding:6px 14px;background:#fff;color:#1D2A2F}#errbar button+button{background:none;color:#fff;padding:6px 8px}#netbar{border-radius:12px;padding:8px 14px;margin-bottom:8px;font-weight:700;font-size:15px;background:#B3261E;color:#fff;text-align:center}</style>
 </head>
 <body>
 <style>
@@ -488,6 +488,11 @@ body.fire .role,body.fire .proto{display:none}
 .cyh span{font-size:14px;color:var(--muted)}
 .cyh .btn{display:grid;place-items:center;min-height:50px;text-decoration:none}
 details.selfill summary{font-size:15px}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.names:empty{display:none}
+.names.box{max-height:40vh;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.names button{min-height:48px;padding:6px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:700;line-height:1.2;display:grid;place-items:center;overflow-wrap:anywhere}
+.names button small{font-size:12px;font-weight:500;color:var(--muted)}.names button.got{opacity:.5}.names button.got small{color:var(--bad)}
+.pickme{display:grid;gap:2px;justify-items:center;text-align:center;padding:16px;border:2px solid var(--gold);border-radius:14px;background:#FFF9E8}.pickme b{font-family:var(--f-display);font-size:34px;line-height:1.2}.pickme span{font-size:17px;color:var(--muted)}
 .bigtk{font-size:min(30vw,128px);font-weight:800;letter-spacing:.08em;line-height:1;text-align:center;padding:6px 0 2px;color:var(--ink);font-variant-numeric:tabular-nums}
 .hqrow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .hqrow .qrbox{margin:0;padding:8px}
@@ -644,8 +649,9 @@ input[type=range]{accent-color:var(--gold);min-height:32px}
     </select>
   </header>
   <nav id="swbar" hidden aria-label="切換身分"></nav>
+  <div id="netbar" hidden role="alert"></div>
   <div id="cdbar" hidden role="status"></div>
-  <main id="main"></main>
+  <main id="main"><div class="bootmsg" id="boot"><div class="bootdot"></div><b>載入中…</b><span>第一次打開需要幾秒鐘</span></div></main>
 </div>
 <nav class="tabbar" id="tabbar" hidden><div class="in">
   <button data-t="passport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg>我的護照</button>
@@ -657,10 +663,23 @@ input[type=range]{accent-color:var(--gold);min-height:32px}
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"></div>
 <div class="toast" id="toast" hidden></div>
 
+<script>/* 載入中畫面與錯誤攔截：出錯時顯示「請重新整理」，不留空白頁 */
+(function(){var warned=false;
+function fail(){var m=document.getElementById('main');if(!m)return;m.innerHTML='<div class="bootmsg"><b>載入沒有成功</b><span>可能是網路不穩。請確認網路後重新整理。</span><button onclick="location.reload()">重新整理</button></div>'}
+function warn(){if(warned||document.getElementById('errbar'))return;warned=true;var d=document.createElement('div');d.id='errbar';d.innerHTML='<span>畫面如果卡住，請重新整理</span><span><button>重新整理</button><button aria-label="關閉">✕</button></span>';document.body.appendChild(d);var b=d.getElementsByTagName('button');b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()}}
+window.__bootFail=fail;
+window.addEventListener('error',function(e){var t=e.target;
+  if(t&&t!==window){if(t.tagName==='SCRIPT'&&/(fb|config)\.js/.test(t.src||''))fail();return}
+  if(/ResizeObserver/.test(e.message||''))return;
+  var m=document.getElementById('main');if(document.getElementById('boot')||(m&&!m.firstChild))fail();else warn()},true);
+setTimeout(function(){var b=document.getElementById('boot');if(b)b.innerHTML='<b>網路較慢，還在載入…</b><span>等太久可以重新整理再試一次</span><button onclick="location.reload()">重新整理</button>'},10000);
+})();</script>
 <script src="config.js"></script>
 <script>/* 網址加 ?demo ＝ 個人試玩版：資料只存在這支手機，不連後端 */if(/[?&]demo\b/.test(location.search)){window.RALLY_MODE="local";addEventListener("DOMContentLoaded",function(){var t=document.createElement("div");t.textContent="試玩版・資料只存在這支手機";t.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99;background:#1D2A2F;color:#fff;font-size:12px;line-height:18px;text-align:center;pointer-events:none;opacity:.9";document.body.appendChild(t);document.body.style.paddingTop="18px"})}</script>
 <script src="fb.js"></script>
 <script>
+/* 正式版一定要有連線元件：沒載到就請對方重新整理，不可悄悄變成單機試玩版 */
+if(window.RALLY_MODE!=='local'&&!(window.FB&&window.RALLY_FB&&window.RALLY_MODE==='fire')){if(window.__bootFail)__bootFail();throw new Error('rally: 連線元件沒有載入')}
 const ICON={
   golf:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 28V4l11 5-11 5"/><ellipse cx="14" cy="28" rx="9" ry="2" fill="currentColor" stroke="none" opacity=".3"/></svg>',
   tao:'<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 27c-7-3-10-8-9-13 1-4 5-6 9-3 4-3 8-1 9 3 1 5-2 10-9 13z" opacity=".9"/><path d="M16 11c0-4 2-6 5-7-1 3-2 5-5 7z" opacity=".55"/></svg>',
@@ -702,7 +721,8 @@ const PASSPORT_URL=window.RALLY_MODE==='fire'?location.origin+location.pathname:
 const puttOn=()=>!!S.puttOn; // 高球會實體推桿加碼，預設隱藏
 const giftTotal=()=>S.giftTotal||200;
 const giftLeft=()=>Math.max(0,giftTotal()-redCount()); // 小禮限量，剩餘份數
-const leftChip=()=>giftLeft()>0?`<span class="gleft">限量・送完為止</span>`:`<span class="gleft out">小禮已送完</span>`;
+const giftWait=()=>Object.values(S.players).filter(p=>p&&p.badges&&cnt(p)===3&&!p.redeemed).length; // 集滿還沒兌換的人數
+const leftChip=()=>{const l=giftLeft(),w=giftWait();return l<=0?`<span class="gleft out">小禮已送完</span>`:l<=30?`<span class="gleft" style="background:#C8321E;color:#fff;border-color:transparent">小禮剩 ${l} 份${w?`・${w} 人待領`:''}</span>`:`<span class="gleft">限量・送完為止</span>`};
 const redCount=()=>S.base.redeemed+Object.values(S.players).filter(p=>p.redeemed).length;
 const passCount=k=>S.base[k]+Object.values(S.players).filter(p=>p.badges[k]).length;
 function roleBar(t,sub,c,k){return `<div class="rolebar ${c?'':'tri'}" style="--c:${c||'var(--card)'};--fg:${!c?'var(--ink)':k==='dragon'?'#3A2400':'#fff'}">${k?`<img class="masc" style="width:42px;height:42px" src="${MASC[k]}" alt="">`:''}<div style="min-width:0;flex:1"><b>${t}</b><span>${sub}</span></div></div>`}
@@ -874,6 +894,9 @@ function seedFire(){return{me:null,players:{},base:{players:0,golf:0,tao:0,drago
 let S;try{S=JSON.parse(localStorage.getItem(LS_KEY))}catch(e){}
 if(!S||!S.players)S=FIRE?seedFire():seed();
 S.pending=S.pending||{};S.confirm=S.confirm||{};S.redeemLog=S.redeemLog||[];S.customQ=S.customQ||{};S.fullLog=S.fullLog||[];
+// 倒數只在設定的當天有效：彩排留下的舊時刻不會讓正式當天一開頁就顯示「已結束」
+function cdFresh(){const d=new Date();d.setHours(0,0,0,0);const t0=d.getTime();if((S.endAt&&S.endAt<t0)||(S.startAt&&S.startAt<t0&&!(S.endAt>=t0))){delete S.startAt;delete S.endAt}}
+cdFresh();
 function localSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
 function save(){localSave();if(FIRE)fireSync()}
 let role='player',ptab='passport',stab={host:'qr',admin:'overview'},game=null;
@@ -881,7 +904,7 @@ const $=s=>document.querySelector(s),main=$('#main');
 const now=()=>new Date().toTimeString().slice(0,5);
 const me=()=>S.players[S.me];
 const cnt=p=>KEYS.filter(k=>p.badges[k]).length;
-function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,1800)}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,ms||1800)}
 const BADGE={
   golf:{bg:'#1E5A43',ring:'#E8D9A8',txt:'#F4EBCF'},
   tao:{bg:'#D9477C',ring:'#FFD9E5',txt:'#FFFFFF'},
@@ -917,9 +940,9 @@ let ticker=null;function clearTick(){if(game&&game.qt)clearTimeout(game.qt);if(t
 /* ---------------- render root ---------------- */
 function render(){
   if(typeof cam!=='undefined'&&cam.on&&role!=='redeem')camStop();
-  if(FIRE){if(role==='player'&&!me())role='onboard';if(role==='host'&&fx.ready&&fx.gateK!==S.hostStation)fireGate(S.hostStation);if(role==='host'||role==='screen'||(role==='player'&&ptab==='battle'&&!game))firePub()}
+  if(FIRE){if(role==='player'&&!me())role='onboard';if(role==='host'&&fx.ready&&fx.gateK!==S.hostStation)fireGate(S.hostStation);if(role==='host'||role==='screen'||(role==='player'&&!game&&['passport','stations','battle'].includes(ptab)))firePub()}
   syncScreenOpt();if(role==='screen'&&!screenOn()){role='admin';const rs=document.querySelector('option[value="cadre"]').closest('select');if(rs)rs.value='admin'}
-  renderSw();syncWake();
+  renderSw();syncWake();updateNet();
   clearTick();updateCd();clearInterval(screenIv);document.body.classList.toggle('scr',role==='screen');
   main.dataset.club=role==='player'?(game?game.k:ptab==='clubs'?(stab.club||'golf'):''):role==='host'?S.hostStation:role==='cadre'?(stab.cadre||'golf'):'';
   {const pm=S.players&&S.players[S.me],tb=document.querySelector('#tabbar [data-t="passport"]');if(tb)tb.classList.toggle('due',!!(role==='player'&&pm&&cnt(pm)===3&&!pm.redeemed&&giftLeft()>0))}
@@ -960,6 +983,9 @@ function updateCd(){
   el.innerHTML=`<span>${txt}</span>${ended?'':`<span class="mono">${fmtLeft(left)}</span>`}`;
 }
 setInterval(updateCd,1000);
+function updateNet(){const el=$('#netbar');if(!el)return;const off=FIRE&&navigator.onLine===false;el.hidden=!off;
+  if(off)el.textContent=['host','redeem','admin','cadre'].includes(role)?'離線中：畫面上的資料可能不是最新的，請檢查網路':'目前沒有網路，連上後會自動同步'}
+addEventListener('online',updateNet);addEventListener('offline',updateNet);
 
 /* ---------------- player ---------------- */
 function goCard(fr){ptab='card';game=null;if(fr){const SAYC={all:'共好未來',golf:'Nice shot！',tao:'男生硬邦邦 女生水噹噹',dragon:'同舟共濟，一條龍到底'};card.frame=fr;card.text=SAYC[fr]||card.text}render()}
@@ -1417,10 +1443,10 @@ const normCohort=c=>{c=String(c||'').trim();if(/^\d+$/.test(c))c='創'+(+c);if(/
 function addRoster(c,n,manual){c=normCohort(c);n=String(n||'').trim();if(!c||!n)return 'bad';if(inRoster(c,n))return 'dup';roster().push({c,n,m:manual?1:0});return 'ok'}
 function importRoster(text){let ok=0,dup=0,bad=0;String(text||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const a=l.split(/[\t,，、\s]+/).filter(Boolean);if(a.length<2||/屆別|姓名/.test(l)){if(!/屆別|姓名/.test(l))bad++;return}const r=addRoster(a[0],a.slice(1).join(''));r==='ok'?ok++:r==='dup'?dup++:bad++});save();return{ok,dup,bad}}
 const SAMPLE_ROSTER='屆別\t姓名\n創12\t王大明\n創12\t林美玲\n創12\t陳志豪\n創12\t張雅婷\n創13\t李建宏\n創13\t黃淑芬\n創13\t吳宗翰\n創14\t志明\n創14\t劉怡君\n創14\t蔡承恩';
-function passHTML(id){return `<div class="stack" style="gap:8px"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><label for="${id}c">屆別<select class="f" id="${id}c">${cohortOpts('')}</select></label><label for="${id}n">姓名<input type="text" id="${id}n"></label></div><button class="btn ghost" id="${id}b">放行這位參加者</button><div class="muted" style="font-size:14px">名冊比對不到、但確認是會員時使用。放行後請他重新按一次「領取護照」。</div></div>`}
+function passHTML(id){return `<div class="stack" style="gap:8px"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><label for="${id}c">屆別<select class="f" id="${id}c">${cohortOpts('')}</select></label><label for="${id}n">姓名<input type="text" id="${id}n"></label></div><button class="btn ghost" id="${id}b">加入名冊</button><div class="muted" style="font-size:14px">當天臨時增加的人用這裡加進名冊，他就能在領護照頁點到自己的名字。</div></div>`}
 function bindPass(id){const b=$('#'+id+'b');if(!b)return;b.onclick=()=>{const c=$('#'+id+'c').value,n=$('#'+id+'n').value.trim();if(!c){toast('請選擇屆別');$('#'+id+'c').focus();return}if(!n){toast('請填姓名');$('#'+id+'n').focus();return}
   if(dupPlayer(c,n)){toast(`${c} ${n} 已經領過護照，請用「找回我的護照」`);return}
-  const r=addRoster(c,n,1);save();toast(r==='dup'?`${c} ${n} 已在名冊裡，可以直接領護照`:`已放行 ${c} ${n}`);render()}}
+  const r=addRoster(c,n,1);save();toast(r==='dup'?`${c} ${n} 已在名冊裡`:`已加入 ${c} ${n}`);render()}}
 const cohortOpts=sel=>'<option value="">請選擇屆別</option>'+COHORTS.map(c=>`<option ${sel===c?'selected':''}>${c}</option>`).join('');
 function rOnboard(){
   const pre=ob.station==='pre', // 活動當天、開放時間前可以提早領護照（不是前幾天）
@@ -1431,34 +1457,73 @@ function rOnboard(){
   if(!joinOpen()){ // 還沒開放領護照：只顯示預告，工作人員照常登入
     main.innerHTML=`<div class="stack">${cover}
      ${fx.metaLoaded?`<div class="panel stack" style="text-align:center"><div class="lbl" style="color:var(--gold)">尚未開放</div><h3>護照 12/16 活動當天開放領取</h3>
-      <div class="muted" style="font-size:15px">當天再打開這個連結，選屆別、填姓名就能領護照，到攤位開始闖關。</div></div>`:`<div class="panel stack" style="text-align:center"><div class="muted" style="font-size:16px">連線中…</div></div>`}
+      <div class="muted" style="font-size:15px">當天再打開這個連結，點自己的名字就能領護照，到攤位開始闖關。</div></div>`:`<div class="panel stack" style="text-align:center"><div class="muted" style="font-size:16px">連線中…</div></div>`}
      <button class="stafflink" id="ostaff">工作人員登入</button></div>`;
     $('#ostaff').onclick=()=>{pin.v='';pin.err='';role='staffLogin';render()};return}
   if(ob.mode==='new'){
-    main.innerHTML=`<div class="stack">${cover}
-     <div class="panel stack">
-      ${pre?`<div><div class="lbl" style="color:var(--gold)">當天提早領護照</div><h3>先領好，${startHM()} 開放後到攤位直接開玩</h3></div>`:`<div class="station" style="--c:${s.c};grid-template-columns:44px 1fr"><div class="ic" style="width:44px;height:44px">${ico(ob.station)}</div><div style="min-width:0"><div class="lbl">你掃描的是</div><h3>${s.name}${SUB(ob.station)}攤位</h3></div></div>`}
-      ${ob.from?`<div class="muted" style="font-size:15px;color:var(--ok);font-weight:700">已從創友會系統帶入你的資料${ob.auto?'，正在領取護照…':''}</div>`:''}
-      ${!ob.from&&cyhUrl()?`<div class="cyh"><div><b>還沒報到嗎？</b><span>先到創友會系統報到，屆別姓名會自動帶回來，不用自己填</span></div><a class="btn" href="${escA(cyhUrl())}" target="_blank" rel="noopener">前往創友會報到 ↗</a></div>
-      <details class="more selfill" ${ob.err||ob.c||ob.n||ob.open?'open':''}><summary>師長、嘉賓或無法登入？自己填寫</summary><div class="stack" style="padding-bottom:12px">`:''}
-      <div class="muted" style="font-size:15px">${!ob.from&&cyhUrl()?'':'第一次參加，'}填好屆別和姓名就能領取護照，不需要帳號密碼。集滿後，屆別和隱藏一個字的姓名（例如 黃Ｏ明）會顯示在現場螢幕。</div>
-      <label for="oc">屆別<select class="f" id="oc">${cohortOpts(ob.c||'')}</select></label>
-      <label for="on">姓名<input type="text" id="on" autocomplete="name" value="${(ob.n||'').replace(/"/g,'&quot;')}"></label>
-      ${err}
-      <button class="btn" id="obtn">${pre?'領取護照':'領取護照，開始挑戰'}</button>
-      <button class="small-btn" id="orc">換了手機或瀏覽器？找回我的護照</button>
-      ${!ob.from&&cyhUrl()?'</div></details>':''}
-     </div>${FIRE?`<div class="muted" style="font-size:14px;text-align:center">已經領過護照？請回到原本打開護照的地方（例如 LINE），不用重新領取。</div><button class="stafflink" id="ostaff">工作人員登入</button>`:''}${demo}</div>`;
-    {const sf=main.querySelector('.selfill');if(sf)sf.ontoggle=()=>{ob.open=sf.open?1:0}}
-    $('#obtn').onclick=()=>{const cohort=$('#oc').value,name=$('#on').value.trim();
+    // 有名冊：打字找名字，或選屆別後點名字；名單上沒有的人自己填
+    const R=roster(),useR=R.length>0&&!ob.manual&&!ob.from,cl=c=>c==='師長'?'師長貴賓':c;
+    const coverS=cover.replace(/<img class="banner"[^>]*>/,''); // 點名字的頁面不放大圖，姓名欄一打開就看得到
+    const head=pre?`<div><div class="lbl" style="color:var(--gold)">當天提早領護照</div><h3>先領好，${startHM()} 開放後到攤位直接開玩</h3></div>`:`<div class="station" style="--c:${s.c};grid-template-columns:44px 1fr"><div class="ic" style="width:44px;height:44px">${ico(ob.station)}</div><div style="min-width:0"><div class="lbl">你掃描的是</div><h3>${s.name}${SUB(ob.station)}攤位</h3></div></div>`;
+    const foot=`<button class="small-btn" id="orc">換了手機或瀏覽器？找回我的護照</button>
+     </div>${FIRE?`<div class="muted" style="font-size:14px;text-align:center">已經領過護照？用同一支手機、同一個瀏覽器打開，就會直接回到護照。</div><button class="stafflink" id="ostaff">工作人員登入</button>`:''}${demo}</div>`;
+    const doJoin=(cohort,name)=>{
       if(!cohort){ob.err='請選擇屆別';return rOnboard()}
       if(!name){ob.err='請填姓名';return rOnboard()}
       if(FIRE){ob.c=cohort;ob.n=name;return fireJoin(cohort,name,pre)}
       if(dupPlayer(cohort,name)){ob.err=`${cohort} ${name} 已經領過護照了。換了手機或瀏覽器？請按下方「找回我的護照」。`;return rOnboard()}
-      if(rosterHas(cohort)&&!inRoster(cohort,name)){ob.err=`會員名冊裡找不到「${cohort} ${name}」。請確認屆別和姓名用字，或請現場關主協助放行。`;return rOnboard()}
       const id='P'+String(Object.keys(S.players).length+1).padStart(3,'0'),rec=String(Math.floor(1000+Math.random()*9000));
-      S.players[id]={name,cohort,rec,badges:{},redeemed:null,pre:pre?1:0};S.me=id;S.joined=1;save();ob.err='';
-      role='player';$('#role').value='player';if(pre){game=null;ptab='passport';render()}else scan(ob.station);toast('護照已領取，找回碼 '+rec)};
+      S.players[id]={name,cohort,rec,badges:{},redeemed:null,pre:pre?1:0};S.me=id;S.joined=1;save();ob.err='';ob.pick=null;
+      role='player';$('#role').value='player';if(pre){game=null;ptab='passport';render()}else scan(ob.station);toast('護照已領取，找回碼 '+rec,5000)};
+    if(useR&&ob.pick){
+      main.innerHTML=`<div class="stack">${coverS}
+       <div class="panel stack">
+        ${head}
+        <div class="pickme"><div class="lbl">你選的是</div><b>${escA(ob.pick.n)}</b><span>${cl(ob.pick.c)}</span></div>
+        ${err}
+        <button class="btn" id="obtn">是我，${pre?'領取護照':'領取護照，開始挑戰'}</button>
+        <button class="small-btn" id="oback">不是我，重新選</button>
+        ${foot}`;
+      $('#obtn').onclick=()=>doJoin(ob.pick.c,ob.pick.n);
+      $('#oback').onclick=()=>{ob.pick=null;ob.err='';rOnboard()};
+    }else if(useR){
+      const cs=COHORTS.filter(c=>rosterHas(c)),cur=cs.includes(ob.pc)?ob.pc:'';
+      const nameBtn=(r,wide)=>{const got=dupPlayer(r.c,r.n);return `<button type="button" class="${got?'got':''}" data-pc="${escA(r.c)}" data-pn="${escA(r.n)}">${escA(r.n)}${got?'<small>已領</small>':wide?`<small>${cl(r.c)}</small>`:''}</button>`};
+      main.innerHTML=`<div class="stack">${coverS}
+       <div class="panel stack">
+        ${head}
+        <div class="muted" style="font-size:15px">找到自己的名字點一下就能領護照，不需要帳號密碼。</div>
+        <label for="oq">輸入姓名<input type="text" id="oq" autocomplete="off" placeholder="打一個字就會幫你找" value="${escA(ob.q||'')}"></label>
+        <div class="names" id="osg"></div>
+        <label for="opc">或選屆別，再點名字<select class="f" id="opc"><option value="">請選擇屆別</option>${cs.map(c=>`<option value="${c}" ${c===cur?'selected':''}>${cl(c)}（${R.filter(r=>r.c===c).length} 位）</option>`).join('')}</select></label>
+        ${cur?`<div class="names box" id="onl">${R.filter(r=>r.c===cur).map(r=>nameBtn(r)).join('')}</div>`:''}
+        ${err}
+        <button class="small-btn" id="onone">名單上沒有我？自己填寫</button>
+        ${foot}`;
+      const bindNames=root=>root.querySelectorAll('button[data-pn]').forEach(b=>b.onclick=()=>{ob.pick={c:b.dataset.pc,n:b.dataset.pn};ob.err='';rOnboard();window.scrollTo(0,0)});
+      const sug=()=>{const raw=$('#oq').value,q=normName(raw).toLowerCase(),box=$('#osg');ob.q=raw;
+        if(!q){box.innerHTML='';return}
+        const hit=R.filter(r=>normName(r.n).toLowerCase().includes(q)).slice(0,9);
+        box.innerHTML=hit.length?hit.map(r=>nameBtn(r,1)).join(''):`<div class="muted" style="font-size:14px;grid-column:1/-1">名單裡找不到「${escA(raw.trim())}」。換個字試試，或按下方「名單上沒有我」。</div>`;
+        bindNames(box)};
+      $('#oq').oninput=sug;sug();if($('#onl'))bindNames($('#onl'));
+      $('#opc').onchange=()=>{ob.pc=$('#opc').value;ob.err='';rOnboard()};
+      $('#onone').onclick=()=>{ob.manual=1;ob.err='';ob.n=(ob.q||'').trim();ob.c=cur||'';rOnboard()};
+    }else{
+      main.innerHTML=`<div class="stack">${cover}
+       <div class="panel stack">
+        ${head}
+        ${ob.from?`<div class="muted" style="font-size:15px;color:var(--ok);font-weight:700">已帶入你的資料${ob.auto?'，正在領取護照…':''}</div>`:''}
+        <div class="muted" style="font-size:15px">${R.length?'名單上沒有你的名字？':'第一次參加，'}填好屆別和姓名就能領取護照，不需要帳號密碼。集滿後，屆別和隱藏一個字的姓名（例如 黃Ｏ明）會顯示在現場螢幕。</div>
+        <label for="oc">屆別<select class="f" id="oc">${cohortOpts(ob.c||'')}</select></label>
+        <label for="on">姓名<input type="text" id="on" autocomplete="name" value="${escA(ob.n||'')}"></label>
+        ${err}
+        <button class="btn" id="obtn">${pre?'領取護照':'領取護照，開始挑戰'}</button>
+        ${R.length&&!ob.from?'<button class="small-btn" id="olist">回到名單找名字</button>':''}
+        ${foot}`;
+      $('#obtn').onclick=()=>{const c=$('#oc').value,n=$('#on').value.trim();ob.c=c;ob.n=n;doJoin(c,n)};
+      if($('#olist'))$('#olist').onclick=()=>{ob.manual=0;ob.err='';rOnboard()};
+    }
     $('#orc').onclick=()=>{ob.mode='recover';ob.err='';rOnboard()};
   }else{
     main.innerHTML=`<div class="stack">${cover}
@@ -1518,10 +1583,11 @@ function rHost(){
   main.innerHTML=`<div class="stack">
    ${roleBar('關主・'+s.name,k==='golf'&&puttOn()?'出示 QR、確認推桿有沒有進':(FIRE?'把挑戰碼給參加者看就好':'出示 QR 給參加者掃就好'),BADGE[k].bg,k)}
    ${k==='golf'&&puttOn()?`<div class="subtabs" style="margin:0">${[['qr','攤位 QR'],['scan','推桿確認'+(pend.length?`（${pend.length}）`:'')]].map(([m,l])=>`<button aria-selected="${m===mode}" data-hm="${m}">${l}</button>`).join('')}</div>`:''}
+   ${FIRE&&giftLeft()<=30?`<div class="err" style="font-weight:700;font-size:16px">${giftLeft()<=0?'小禮已送完。請告訴參加者：仍可集章、玩小遊戲，但沒有小禮了。':`小禮只剩 ${giftLeft()} 份${giftWait()?`，已有 ${giftWait()} 人集滿待領`:''}。請提醒參加者：現在才開始可能領不到。`}</div>`:''}
    <div class="panel stack" style="--c:${s.c}" id="hp"></div>
    ${heatCard(k)}
    <div class="panel who"><div><div class="lbl">想加入本社</div><div style="font-weight:700;font-size:19px">${S.leads.filter(l=>l.club===k).length} 人留下 LINE</div></div><span class="muted" style="font-size:14px">名單在「社團幹部」</span></div>
-   ${roster().length?`<div class="panel stack">${stab.hostPass?`<h3>手動放行</h3>${passHTML('hp2')}`:`<button class="fold" id="hpo">名冊比對不到？手動放行<span>›</span></button>`}</div>`:''}
+   ${!FIRE&&roster().length?`<div class="panel stack">${stab.hostPass?`<h3>手動放行</h3>${passHTML('hp2')}`:`<button class="fold" id="hpo">名冊比對不到？手動放行<span>›</span></button>`}</div>`:''}
    <div class="lbl proto">原型：切換關卡</div>
    <div class="chips proto">${KEYS.map(x=>`<button class="small-btn" data-hs="${x}" ${x===k?'style="border-color:var(--ink);font-weight:700"':''}>${ST[x].name}</button>`).join('')}</div>
   </div>`;
@@ -1764,7 +1830,7 @@ function gameBoardHTML(k){
       ${B.mine<0?(open?`<button class="small-btn" onclick="playMini('${k}','${mode}')">來挑戰 ›</button>`:`<div class="muted" style="font-size:13px">過關後解鎖</div>`):B.mine>0?`<button class="small-btn" onclick="playMini('${k}','${mode}')">再挑戰 ›</button>`:''}</div>`}).join('')}
 const regOn=()=>!!S.regOn;
 const CYH_URL='https://alumni-site-1045151647279.asia-east1.run.app/events/093501da3c7342c9b063?v=2ami5u'; // 創友會系統 12/16 活動頁（預設值，後台可改）
-const cyhUrl=()=>S.cyhUrl===''?'':(S.cyhUrl||CYH_URL);
+const cyhUrl=()=>''; // 12/16 改為紙本報到：不再顯示「前往創友會報到」
 const joinOpen=()=>!FIRE||!!S.joinOpen; // 正式版：管理後台打開「開放領護照」之後才能領（試玩版不受限）
 const screenOn=()=>!!S.screenOn;
 const DEF_PINS={golf:'1101',tao:'1102',dragon:'1103',redeem:'2200',admin:'9900'}; // 原型預設 PIN：三個攤位各一組＋兌換台＋管理後台，管理後台可改
@@ -1902,7 +1968,7 @@ function rRedeem(){
    <div class="panel stack" style="gap:8px"><div class="who"><div><div class="lbl">剩餘禮物</div><div class="kpi"><span class="n">${left}</span> 份</div></div><span class="muted mono">已兌 ${redeemedN} / ${giftTotal()}</span></div>
     <div class="countdown" style="height:8px"><div style="width:${Math.max(0,left)/giftTotal()*100}%;background:${left<20?'var(--bad)':'var(--gold)'};transition:none"></div></div>
     ${left<=0?'<div style="color:var(--bad);font-weight:700">禮物已發完，請通知主辦</div>':left<20?'<div style="color:var(--bad);font-weight:700">禮物快發完了，請通知主辦</div>':''}</div>
-   <div class="vf" id="rvf">${v?`<div class="vres ${v.ok?'ok':'bad'}"><b>${v.h}</b>${v.lucky?'<span class="luck" style="font-size:18px">幸運兒・請加發加碼禮</span>':''}<span>${v.m}</span>${v.say?`<em>可以說：「${v.say}」</em>`:''}<small>${FIRE&&!cam.on?'3 秒後回到待命':'3 秒後繼續掃描'}</small></div>`:(FIRE?(cam.on?'<div id="rcamslot" class="camslot"></div><div class="box"></div><div class="scanline"></div><div class="cap">對準參加者護照上的兌換 QR</div>':'<div class="camoff"><div>在下方點名字或輸入兌換號碼</div><button class="btn" id="camon">開相機掃描兌換 QR</button></div>'):'<div class="box"></div><div class="scanline"></div><div class="cap">相機掃描中，對準參加者護照頁的兌換 QR</div>')}</div>
+   <div class="vf" id="rvf">${v?`<div class="vres ${v.ok?'ok':'bad'}"${v.pending?' style="background:#5F6B70"':''}><b>${v.h}</b>${v.pending?`<span style="font-weight:700">${v.slow?'網路較慢，還在等伺服器確認。確認前請先不要發禮物。':'請稍候，確認後再發禮物'}</span>`:''}${v.lucky?'<span class="luck" style="font-size:18px">幸運兒・請加發加碼禮</span>':''}<span>${v.m}</span>${v.say?`<em>可以說：「${v.say}」</em>`:''}${v.pending?'':`<small>${FIRE&&!cam.on?'3 秒後回到待命':'3 秒後繼續掃描'}</small>`}</div>`:(FIRE?(cam.on?'<div id="rcamslot" class="camslot"></div><div class="box"></div><div class="scanline"></div><div class="cap">對準參加者護照上的兌換 QR</div>':'<div class="camoff"><div>在下方點名字或輸入兌換號碼</div><button class="btn" id="camon">開相機掃描兌換 QR</button></div>'):'<div class="box"></div><div class="scanline"></div><div class="cap">相機掃描中，對準參加者護照頁的兌換 QR</div>')}</div>
    <div class="panel stack">
     ${FIRE&&cam.on?'<button class="small-btn" id="camoff" style="justify-self:start">關閉相機</button>':''}<button class="fold" id="mf">${FIRE?'輸入兌換號碼':'掃不到？手動輸入號碼'}<span>${stab.manual?'收合':'展開 ›'}</span></button>
     ${stab.manual?`<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input type="text" id="rc" class="mono" inputmode="numeric" placeholder="${FIRE?'例如 2403':'例如 001'}" aria-label="兌換號碼" style="font-size:22px;letter-spacing:.1em"><button class="btn" id="rb" style="width:auto">兌換</button></div>`:''}
@@ -1911,7 +1977,9 @@ function rRedeem(){
    <div class="lbl">${FIRE?'集滿待領・點名字即可兌換':'原型：模擬掃到這些參加者的 QR'}</div>
    <div class="chips">${Object.entries(S.players).filter(([id,p])=>!FIRE||(cnt(p)===3&&!p.redeemed)).map(([id,p])=>`<button class="small-btn" data-c="${rno(id)}">${rno(id)} ${p.name}（${cnt(p)}章${p.redeemed?'・已兌':''}）</button>`).join('')}</div>
   </div>`;
-  const go=c=>{lastVerdict=verify(c.trim());if(lastVerdict.ok){save();confetti(['#ffffff','#D9AE4E','#2E7A4C'],60,false)}clearTimeout(verdictTimer);verdictTimer=setTimeout(()=>{lastVerdict=null;if(role==='redeem')render()},3000);render()};
+  const go=c=>{const v=lastVerdict=verify(c.trim());if(v.ok){save();if(!v.pending)confetti(['#ffffff','#D9AE4E','#2E7A4C'],60,false)}clearTimeout(verdictTimer);
+    if(v.pending)verdictTimer=setTimeout(()=>{if(lastVerdict===v&&v.pending){v.slow=1;if(role==='redeem')render()}},8000); // 等伺服器確認，不自動消失
+    else verdictTimer=setTimeout(()=>{lastVerdict=null;if(role==='redeem')render()},3000);render()};
   $('#mf').onclick=()=>{stab.manual=!stab.manual;render()};
   if($('#rb')){$('#rb').onclick=()=>go($('#rc').value);$('#rc').onkeydown=e=>{if(e.key==='Enter')go($('#rc').value)}}
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(b.dataset.c));
@@ -1921,13 +1989,14 @@ function rRedeem(){
 }
 function verify(code){
   const d=(code.match(/\d+/)||[''])[0];
+  if(FIRE&&navigator.onLine===false)return{ok:false,h:'目前離線',m:'沒有網路，無法確認兌換。請等網路恢復再試，先不要發禮物。'};
   if(!d)return{ok:false,h:'請輸入兌換號碼',m:'號碼在參加者「我的護照」頁的 QR 下方。'};
   const id=FIRE?d.padStart(4,'0'):'P'+d.padStart(3,'0'),p=S.players[id];
   if(!p)return{ok:false,h:`查無 ${d.padStart(3,'0')} 號`,m:'請再確認一次參加者畫面上的號碼。'};
   if(p.redeemed)return{ok:false,h:'已經兌換過',m:`${p.name} 已於 ${p.redeemed} 領取，每人限領一次。`};
   const n=cnt(p);if(n<3)return{ok:false,h:`只集了 ${n} 章`,m:`還差：${KEYS.filter(k=>!p.badges[k]).map(k=>ST[k].name).join('、')}`};
   if(giftTotal()-redCount()<=0)return{ok:false,h:'禮物已發完',m:'請通知主辦，或到管理後台調整獎品數量。'};
-  p.redeemed=now();S.redeemLog.unshift({no:rno(id),name:p.name,t:p.redeemed});return{ok:true,h:'兌換成功 ✓',m:`${rno(id)} 號 ${p.name}（${p.cohort||''}）・第 ${redCount()} 位領獎`,lucky:p.lucky?p.rank:0,say:p.lucky?`第 ${p.rank} 位幸運兒，請加發加碼禮！`:pickOne(['恭喜集滿三章！','三關全破，太厲害了！','禮物請收好，社團見！','歡迎常來社團玩！'])};
+  p.redeemed=now();S.redeemLog.unshift({no:rno(id),name:p.name,t:p.redeemed});return{ok:true,pid:id,pending:FIRE?1:0,h:FIRE?'確認中…':'兌換成功 ✓',m:`${rno(id)} 號 ${p.name}（${p.cohort||''}）・第 ${redCount()} 位領獎`,lucky:p.lucky?p.rank:0,say:p.lucky?`第 ${p.rank} 位幸運兒，請加發加碼禮！`:pickOne(['恭喜集滿三章！','三關全破，太厲害了！','禮物請收好，社團見！','歡迎常來社團玩！'])};
 }
 
 /* ---------------- admin ---------------- */
@@ -1938,8 +2007,10 @@ function rAdmin(){
   if(t==='overview'){
     const players=S.base.players+ps.length,full=S.base.full+ps.filter(p=>cnt(p)===3).length,red=S.base.redeemed+ps.filter(p=>p.redeemed).length;
     const per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
-    ad.innerHTML=`<div class="muted" style="font-size:14px">${FIRE?'即時數字':'數字含範例資料<span class="ex">範例</span>'}，預估參加 200 人</div>
-     <div class="kpis"><div class="panel kpi"><div class="lbl">已發護照</div><div class="n">${players}</div><div class="muted" style="font-size:14px">預估 200 人的 ${Math.round(players/2)}%</div></div>
+    const est=roster().length||200,ckd=new Date();ckd.setHours(0,0,0,0);
+    const CK=FIRE?[[roster().length>0,roster().length?`名冊 ${roster().length} 人`:'名冊還沒匯入（設定 → 會員名冊）'],[!!S.joinOpen,S.joinOpen?'領護照：已開放':'領護照：未開放（設定 → 活動時間）'],[!!(S.endAt&&S.endAt>=ckd.getTime()),S.endAt&&S.endAt>=ckd.getTime()?`倒數：今天 ${startHM()}–${endHM()} 已啟用`:'倒數：今天還沒啟用（設定 → 活動時間 → 儲存）'],[!!S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k]),S.pins&&KEYS.concat(['redeem','admin']).every(k=>pinOf(k)!==DEF_PINS[k])?'PIN：已全部更改':'PIN：還有預設值沒改（設定 → 規則與重設）']]:[];
+    ad.innerHTML=`${FIRE?`<details class="panel" ${CK.every(c=>c[0])?'':'open'}><summary style="font-weight:700;font-size:16px">正式前檢查　${CK.filter(c=>c[0]).length}/${CK.length} 完成</summary><div class="stack" style="gap:4px;margin-top:8px;font-size:15px">${CK.map(c=>`<div style="color:${c[0]?'var(--ok)':'var(--bad)'}">${c[0]?'✓':'！'} ${c[1]}</div>`).join('')}<div class="muted" style="font-size:14px">目前有 ${ps.length} 本護照；彩排留下的請在來賓進場前清空（設定 → 規則與重設）。</div></div></details>`:''}<div class="muted" style="font-size:14px">${FIRE?'即時數字':'數字含範例資料<span class="ex">範例</span>'}，${roster().length?'名冊':'預估參加'} ${est} 人</div>
+     <div class="kpis"><div class="panel kpi"><div class="lbl">已發護照</div><div class="n">${players}</div><div class="muted" style="font-size:14px">${est} 人的 ${Math.round(players/est*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">集滿 3 章</div><div class="n">${full}</div><div class="muted" style="font-size:14px">完成率 ${Math.round(full/players*100)}%</div></div>
      <div class="panel kpi"><div class="lbl">已兌換</div><div class="n">${red}</div><div class="muted" style="font-size:14px">待兌換 ${full-red} 人</div></div>
      <div class="panel kpi"><div class="lbl">禮物庫存</div><div class="n">${giftTotal()-red}</div><div class="muted" style="font-size:14px">共 ${giftTotal()} 份</div></div></div>
@@ -1979,18 +2050,37 @@ function rAdmin(){
       <div class="muted" style="font-size:14px">活動尾聲可以請主持人唸榜、加碼頒小獎。${FIRE?'':'榜單只含原型中的範例參加者。'}</div></div>`;
     ad.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{stab.bd=b.dataset.bd;render()});
   }else if(t==='roster'){
-    const f=stab.rf||'all',rows=Object.entries(S.players).map(([id,p])=>({id,p,n:cnt(p),clubs:[...new Set(S.leads.filter(l=>l.pid===id).map(l=>l.club))]}));
-    const F={all:['全部',()=>true],going:['巡禮中',r=>r.n<3],full:['集滿未領',r=>r.n===3&&!r.p.redeemed],done:['已領獎',r=>!!r.p.redeemed],lead:['有興趣加入',r=>r.clubs.length>0]};
-    const list=rows.filter(F[f][1]);
+    // 全員狀況：以名冊為底，對上已領的護照；名冊外自己填的人另列「名單外」
+    const R=roster(),P=Object.entries(S.players).filter(([id,p])=>p&&p.name&&p.badges),key=(c,n)=>c+'｜'+normName(n),byK={};
+    P.forEach(([id,p])=>{byK[key(p.cohort||'',p.name)]={id,p}});
+    const inR=new Set(R.map(r=>key(r.c,r.n)));
+    const rows=R.map(r=>({c:r.c,n:r.n,hit:byK[key(r.c,r.n)]})).concat(P.filter(([id,p])=>!inR.has(key(p.cohort||'',p.name))).map(([id,p])=>({c:'名單外',n:p.name,sub:p.cohort||'',hit:{id,p}})));
+    const groups=COHORTS.filter(c=>rows.some(r=>r.c===c)).concat(rows.some(r=>r.c==='名單外')?['名單外']:[]),cl=c=>c==='師長'?'師長貴賓':c;
+    const g=groups.includes(stab.rg)?stab.rg:groups[0],f=stab.rf||'all';
+    const F={all:['全部',()=>true],no:['未領',r=>!r.hit],yes:['已領護照',r=>!!r.hit],full:['集滿未兌換',r=>!!r.hit&&cnt(r.hit.p)===3&&!r.hit.p.redeemed],done:['已兌換',r=>!!r.hit&&!!r.hit.p.redeemed]};
+    const inG=rows.filter(r=>r.c===g),list=inG.filter(F[f][1]),inList=rows.filter(r=>r.c!=='名單外'),out=rows.length-inList.length;
     const SH={golf:'高',tao:'桃',dragon:'龍'};const cell=(p,k)=>`<span class="pd ${p.badges[k]?'on':''}" style="--c:${ST[k].c}" title="${ST[k].name}${p.badges[k]?' 過關 '+p.badges[k]:' 未過關'}">${SH[k]}</span>`;
-    ad.innerHTML=`<div class="chips">${Object.entries(F).map(([k,[l,fn]])=>`<button class="small-btn" data-rf="${k}" ${k===f?'style="border-color:var(--ink);font-weight:700"':''}>${l}（${rows.filter(fn).length}）</button>`).join('')}</div>
-     <div class="panel stack"><div class="tbl"><table><thead><tr><th>姓名</th><th>屆別</th><th>過關</th><th>領獎</th><th>有興趣加入</th></tr></thead><tbody>
-     ${list.length?list.map(({id,p,clubs})=>`<tr><td><b>${p.name}</b><div class="mono muted" style="font-size:13px">${id}</div></td><td>${p.cohort||'—'}</td><td style="white-space:nowrap">${KEYS.map(k=>cell(p,k)).join('')}${p.lucky?'<div style="font-size:13px;margin-top:3px;color:#C8321E;font-weight:700">幸運兒</div>':''}${p.putt&&puttOn()?`<div style="font-size:13px;margin-top:3px;color:${p.putt.ok?'var(--ok)':'var(--muted)'}">推桿 ${p.putt.dist} 碼${p.putt.ok?' ✓':' ✗'}</div>`:''}</td>
-       <td>${p.redeemed?`<span class="chip done">已領 ${p.redeemed}</span>`:cnt(p)===3?'<span class="chip" style="border-color:var(--gold);color:var(--gold)">待領</span>':'<span class="muted">—</span>'}</td>
-       <td>${clubs.length?clubs.map(c=>`<span class="chip" style="color:${ST[c].c};border-color:currentColor;margin-right:4px">${ST[c].name}</span>`).join(''):'<span class="muted">—</span>'}</td></tr>`).join(''):
+    const rel=stab.rel&&S.players[stab.rel]?stab.rel:null,rp=rel&&S.players[rel];
+    ad.innerHTML=`<div class="panel stack" style="gap:6px"><div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已領護照 ${inList.filter(r=>r.hit).length} 人`:'尚未匯入名冊（設定 → 會員名冊）'}${out?`・名單外 ${out} 人`:''}</div>
+      <div class="muted" style="font-size:14px">集滿 ${rows.filter(r=>r.hit&&cnt(r.hit.p)===3).length} 人・已兌換 ${rows.filter(r=>r.hit&&r.hit.p.redeemed).length} 人。這一頁只有管理後台看得到。</div></div>
+     ${groups.length?`<label for="rgs">屆別<select class="f" id="rgs">${groups.map(c=>`<option value="${c}" ${c===g?'selected':''}>${cl(c)}　已領 ${rows.filter(r=>r.c===c&&r.hit).length}／${rows.filter(r=>r.c===c).length}</option>`).join('')}</select></label>
+     <div class="chips">${Object.entries(F).map(([k,[l,fn]])=>`<button class="small-btn" data-rf="${k}" ${k===f?'style="border-color:var(--ink);font-weight:700"':''}>${l}（${inG.filter(fn).length}）</button>`).join('')}</div>
+     ${rel?`<div class="panel stack" style="border:2px solid var(--bad)"><h3>釋放 ${escA(rp.cohort||'')} ${escA(rp.name)} 的護照？</h3><div class="muted" style="font-size:15px">會刪除這本護照和已集的 ${cnt(rp)} 枚徽章${rp.redeemed?'，<b>他已經兌換過小禮</b>，兌換紀錄也會消失':''}，無法復原。之後這個名字可以重新領護照。<br>用在：名字被別人點走，或本人換了手機又沒有找回碼。</div><div style="display:flex;gap:8px"><button class="btn" id="rely">確定釋放</button><button class="btn ghost" id="reln">取消</button></div></div>`:''}
+     <div class="panel stack"><div class="tbl"><table><thead><tr><th>姓名</th><th>護照</th><th>過關</th><th>領獎</th><th></th></tr></thead><tbody>
+      ${list.length?list.map(r=>{const h=r.hit,p=h&&h.p;return `<tr><td><b>${escA(r.n)}</b>${r.sub?`<div class="muted" style="font-size:13px">${escA(r.sub)}</div>`:''}</td>
+        <td>${h?`<span class="chip done">已領</span><div class="mono muted" style="font-size:13px">${rno(h.id)}</div>`:'<span class="muted">未領</span>'}</td>
+        <td style="white-space:nowrap">${h?KEYS.map(k=>cell(p,k)).join(''):'<span class="muted">—</span>'}</td>
+        <td>${!h?'<span class="muted">—</span>':p.redeemed?`<span class="chip done">已領 ${p.redeemed}</span>`:cnt(p)===3?'<span class="chip" style="border-color:var(--gold);color:var(--gold)">待領</span>':'<span class="muted">—</span>'}</td>
+        <td>${h?`<button class="small-btn" data-rel="${h.id}" style="min-height:36px;padding:4px 10px">釋放</button>`:''}</td></tr>`}).join(''):
        `<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">這個篩選目前沒有人</td></tr>`}
-     </tbody></table></div><div class="muted" style="font-size:14px">過關欄：實心為已過關（高＝高球會、桃＝桃園幫、龍＝創友一條龍）。${FIRE?'':'名冊只列出原型中的範例參加者；總覽的人數另含範例統計。正式版可匯出 Excel。'}</div></div>`;
+      </tbody></table></div><div class="muted" style="font-size:14px">過關欄：實心為已過關（高＝高球會、桃＝桃園幫、龍＝創友一條龍）。「名單外」是自己填屆別姓名領護照的人。</div></div>`:''}`;
+    if($('#rgs'))$('#rgs').onchange=()=>{stab.rg=$('#rgs').value;stab.rel=null;render()};
     ad.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{stab.rf=b.dataset.rf;render()});
+    ad.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{stab.rel=b.dataset.rel;render();window.scrollTo(0,0)});
+    if($('#reln'))$('#reln').onclick=()=>{stab.rel=null;render()};
+    if($('#rely'))$('#rely').onclick=()=>{const id=rel,nm=rp.name;
+      if(!FIRE){delete S.players[id];stab.rel=null;save();toast('已釋放 '+nm);return render()}
+      $('#rely').disabled=true;fireRelease(id).then(()=>{stab.rel=null;toast('已釋放 '+nm+'，可以重新領護照',3000);render()}).catch(e=>{console.warn(e);toast('釋放失敗，請確認網路和管理後台身分',3000);render()})};
   }else if(t==='bank'){
     const bk=stab.bank||'golf',bf=stab.bf||'club',QB=qPool(bk),F={club:['社團限定',q=>q.club],know:['知識題',q=>!q.club&&!q.fun],fun:['趣味題',q=>q.fun&&!q.club]},list=QB.filter(F[bf][1]);
     ad.innerHTML=`<div class="chips">${KEYS.map(x=>`<button class="small-btn" data-bk="${x}" ${x===bk?'style="border-color:var(--ink);font-weight:700"':''}>${ST[x].name}（${qPool(x).length}）</button>`).join('')}</div>
@@ -2039,15 +2129,15 @@ function rAdmin(){
       const R=roster(),rs=stab.ros||'imp',by={};R.forEach(r=>by[r.c]=(by[r.c]||0)+1);
       const got=R.filter(r=>dupPlayer(r.c,r.n)).length,man=R.filter(r=>r.m).length;
       ad.innerHTML=`${tabs}<div class="panel stack"><h3>會員名冊</h3>
-       <div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已領護照 ${got} 人${man?`・手動放行 ${man} 人`:''}`:'尚未匯入名冊：所有人都能直接領護照'}</div>
+       <div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已領護照 ${got} 人${man?`・手動放行 ${man} 人`:''}`:'尚未匯入名冊：領護照頁會請大家自己填屆別和姓名'}</div>
        ${R.length?`<div class="chips">${COHORTS.filter(c=>by[c]).map(c=>`<span class="small-btn" style="pointer-events:none">${c}・${by[c]}</span>`).join('')}</div>`:''}
-       <div class="muted" style="font-size:14px">有名冊的屆別才比對姓名；沒有名冊的屆別（含師長、班媽／輔導員、嘉賓）直接放行。同屆別同姓名只能領一本護照。</div>
-       <div class="chips">${[['imp','匯入名冊'],['man','手動放行']].map(([v,n])=>`<button class="small-btn" data-ros="${v}" ${v===rs?'style="border-color:var(--ink);font-weight:700"':''}>${n}</button>`).join('')}</div>
+       <div class="muted" style="font-size:14px">名冊裡的人在領護照頁可以打字找名字、或選屆別後直接點名字；不在名冊的人按「名單上沒有我」自己填。同屆別同姓名只能領一本護照。</div>
+       <div class="chips">${[['imp','匯入名冊'],['man','新增一位']].map(([v,n])=>`<button class="small-btn" data-ros="${v}" ${v===rs?'style="border-color:var(--ink);font-weight:700"':''}>${n}</button>`).join('')}</div>
        ${rs==='imp'?`<label for="rt">貼上名冊（每行一位：屆別、姓名）<textarea id="rt" rows="5" style="font-size:16px;width:100%" placeholder="創12	王大明&#10;創12	林美玲&#10;13,李建宏"></textarea></label>
         <button class="btn" id="ri">匯入</button>
         <div style="display:flex;gap:8px"><button class="small-btn" id="rsm">載入範例名冊</button>${R.length?'<button class="small-btn" id="rcl">清除名冊</button>':''}</div>
         <div id="rcc" hidden class="stack"><div style="font-size:15px">確定清除整份名冊嗎？已領的護照不受影響。</div><div style="display:flex;gap:8px"><button class="btn" id="rcy">確定清除</button><button class="btn ghost" id="rcn">取消</button></div></div>
-        <div class="muted" style="font-size:14px">可直接從 Excel 或 Google 試算表複製兩欄貼上。${FIRE?'注意：名冊比對在正式版尚未啟用。現在匯入的名冊只存在這支裝置，不會影響其他人領護照。':'原型的名冊只存在這支裝置；正式版會放在後端，不會出現在網頁裡。'}</div>`:passHTML('ap')}</div>`;
+        <div class="muted" style="font-size:14px">可直接從 Excel 或 Google 試算表複製兩欄貼上。${FIRE?'匯入後會同步到所有手機，領護照頁就能直接點名字。當天有人臨時增加，用「新增一位」。':'試玩版的名冊只存在這支裝置。'}</div>`:passHTML('ap')}</div>`;
       ad.querySelectorAll('[data-ros]').forEach(b=>b.onclick=()=>{stab.ros=b.dataset.ros;render()});
       bindPass('ap');
       if($('#ri')){$('#ri').onclick=()=>{const t=$('#rt').value;if(!t.trim()){toast('請先貼上名冊');$('#rt').focus();return}const r=importRoster(t);toast(`匯入 ${r.ok} 人${r.dup?`，重複 ${r.dup} 筆略過`:''}${r.bad?`，${r.bad} 行看不懂`:''}`);render()};
@@ -2056,9 +2146,7 @@ function rAdmin(){
     }else if(st==='time'){
       const nowT=Date.now(),on=!!(S.startAt||S.endAt),at=v=>{const a=v.split(':'),d=new Date();d.setHours(+a[0],+a[1],0,0);return d.getTime()};
       const state=!on?'倒數尚未啟用':S.startAt&&nowT<S.startAt?`已啟用，距離開放還有 ${fmtLeft(S.startAt-nowT)}`:S.endAt&&nowT<S.endAt?`進行中，距離結束還有 ${fmtLeft(S.endAt-nowT)}`:'今天的活動時間已結束';
-      ad.innerHTML=`${tabs}${FIRE?`<div class="panel stack" style="border:2px solid ${joinOpen()?'var(--ok)':'var(--gold)'}"><div class="who"><div><h3>開放領護照</h3><div class="muted" style="font-size:14px">${joinOpen()?'目前開放：打開連結就能領護照':'目前關閉：打開連結只會看到「12/16 當天開放領取」，工作人員登入不受影響'}</div></div><button class="small-btn" id="jot">${joinOpen()?'關閉':'開放'}</button></div></div>
-       <div class="panel stack"><h3>創友會系統報到連結</h3><div class="muted" style="font-size:14px">${cyhUrl()?'已設定：領護照頁會出現「還沒報到嗎？前往創友會報到」按鈕':'已清除：領護照頁不顯示報到按鈕。貼上創友會系統當日活動（報到）的連結即可恢復'}</div>
-        <input type="url" id="cyu" inputmode="url" placeholder="https://liff.line.me/…" value="${escA(cyhUrl())}" style="font-size:15px"><div style="display:flex;gap:8px"><button class="btn" id="cys" style="flex:1">儲存連結</button>${cyhUrl()?'<button class="btn ghost" id="cyx" style="flex:none;width:auto;padding-inline:18px">清除</button>':''}</div></div>`:''}<div class="panel stack"><h3>活動時間</h3>
+      ad.innerHTML=`${tabs}${FIRE?`<div class="panel stack" style="border:2px solid ${joinOpen()?'var(--ok)':'var(--gold)'}"><div class="who"><div><h3>開放領護照</h3><div class="muted" style="font-size:14px">${joinOpen()?'目前開放：打開連結就能領護照':'目前關閉：打開連結只會看到「12/16 當天開放領取」，工作人員登入不受影響'}</div></div><button class="small-btn" id="jot">${joinOpen()?'關閉':'開放'}</button></div></div>`:''}<div class="panel stack"><h3>活動時間</h3>
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="stt">開放<input type="time" id="stt" value="${startHM()}" style="font-size:20px"></label><label for="et">結束<input type="time" id="et" value="${endHM()}" style="font-size:20px"></label></div>
        <button class="btn" id="es">${on?'更新時間':'儲存並啟用倒數（今天）'}</button>
        <div style="font-weight:700">${state}</div>
@@ -2082,15 +2170,15 @@ function rAdmin(){
        <div class="panel stack"><div class="who"><div><h3>大螢幕・屆別應援團</h3><div class="muted" style="font-size:14px">${screenOn()?'目前顯示：身分選單可切換到大螢幕畫面':'目前隱藏：身分選單不會出現大螢幕'}</div></div><button class="small-btn" id="sct">${screenOn()?'隱藏':'開啟'}</button></div></div>
        <div class="panel stack"><h3>工作人員 PIN</h3><div class="muted" style="font-size:14px">每組 4 位數。關主和社團幹部共用自己攤位的 PIN；改了之後，已開通的手機不受影響。</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['golf','高球會'],['tao','桃園幫'],['dragon','創友一條龍'],['redeem','兌換台'],['admin','管理後台']].map(([k,l])=>`<label style="font-size:14px">${l}<input class="f mono" data-pin="${k}" inputmode="numeric" maxlength="4" value="${pinOf(k)}" style="font-size:18px;letter-spacing:.2em"></label>`).join('')}</div></div>
-       <div class="panel stack"><h3>${FIRE?'清除全部護照（測試完歸零）':'重設原型資料'}</h3><div class="muted" style="font-size:15px">${FIRE?'刪除伺服器上所有護照、兌換紀錄和招募名單，所有人都要重新領護照。活動當天請勿使用。':'清除過關、兌換、登記紀錄和自訂題目，回到初始範例。'}</div>
-       <button class="btn ghost" id="rs">重設</button><div id="rsc" hidden class="stack"><div style="font-size:15px">確定要重設嗎？</div><div style="display:flex;gap:8px"><button class="btn" id="rsy">確定重設</button><button class="btn ghost" id="rsn">取消</button></div></div></div>`;
+       <div class="panel stack"><h3>${FIRE?'清除全部護照（測試完歸零）':'重設原型資料'}</h3><div class="muted" style="font-size:15px">${FIRE?`目前有 <b>${Object.values(S.players).filter(p=>p&&p.name).length}</b> 本護照。清空會刪除全部護照、徽章、兌換紀錄和招募名單，<b>無法復原</b>，已經領護照的人都要重新領；倒數計時也會一併歸零。<br>請在<b>來賓進場前</b>完成，活動開始後不要使用。名冊、PIN、題庫和其他設定會保留。`:'清除過關、兌換、登記紀錄和自訂題目，回到初始範例。'}</div>
+       <button class="btn ghost" id="rs">${FIRE?'清空全部護照':'重設'}</button><div id="rsc" hidden class="stack"><div style="font-size:15px">${FIRE?'確定要清空嗎？請在下面輸入「清空」兩個字。':'確定要重設嗎？'}</div>${FIRE?'<input type="text" id="rsi" placeholder="輸入：清空" autocomplete="off">':''}<div style="display:flex;gap:8px"><button class="btn" id="rsy">${FIRE?'確定清空':'確定重設'}</button><button class="btn ghost" id="rsn">取消</button></div></div></div>`;
       main.querySelectorAll('[data-pin]').forEach(i=>i.onchange=()=>{const v=i.value.trim();if(!/^\d{4}$/.test(v)){toast('PIN 需要 4 位數字');i.value=pinOf(i.dataset.pin);return}S.pins=S.pins||{};S.pins[i.dataset.pin]=v;save();toast('PIN 已更新')});
       $('#sct').onclick=()=>{S.screenOn=!S.screenOn;save();toast(S.screenOn?'大螢幕已開啟':'大螢幕已隱藏');render()};
       $('#rgt').onclick=()=>{S.regOn=!S.regOn;save();toast(S.regOn?'報到榜已開啟':'報到榜已隱藏');render()};
       $('#pt').onclick=()=>{S.puttOn=!S.puttOn;save();toast(S.puttOn?'推桿加碼已開啟':'推桿加碼已隱藏');render()};
       $('#rs').onclick=()=>{$('#rsc').hidden=false;$('#rs').hidden=true};
       $('#rsn').onclick=()=>render();
-      $('#rsy').onclick=()=>{if(FIRE){$('#rsy').disabled=true;fireWipe().then(n=>{toast('已清除 '+n+' 本護照');render()}).catch(e=>{console.warn(e);toast('清除失敗，請確認網路和管理後台身分');render()});return}S=seed();S.pending={};S.confirm={};S.customQ={};save();lastVerdict=null;toast('已重設');render()};
+      $('#rsy').onclick=()=>{if(FIRE){if($('#rsi').value.trim()!=='清空'){toast('請先輸入「清空」兩個字');$('#rsi').focus();return}$('#rsy').disabled=true;fireWipe().then(n=>{delete S.startAt;delete S.endAt;save();toast('已清除 '+n+' 本護照，倒數已歸零',3000);render()}).catch(e=>{console.warn(e);toast('清除失敗，請確認網路和管理後台身分');render()});return}S=seed();S.pending={};S.confirm={};S.customQ={};save();lastVerdict=null;toast('已重設');render()};
     }
     ad.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{stab.set=b.dataset.set;render()});
   }
@@ -2099,7 +2187,7 @@ function rAdmin(){
    只有在網站版（config.js 設定 RALLY_MODE='fire'）才會啟用；預覽版維持單機原型。
    資料分工：自己的護照即時同步；排行榜讀工作人員手機定時發布的快照；兌換台／後台／幹部的手機讀全部護照。 */
 const SYNCK=['badges','best','perfect','dragonT','fullAt','pre'];           // 護照裡會同步到伺服器的欄位（entered 由 fireEnter 單獨寫）
-const SETK=['startAt','endAt','startHM','endHM','giftTotal','lucky','regOn','screenOn','joinOpen','cyhUrl','links','customQ']; // 全場共用的活動設定
+const SETK=['startAt','endAt','startHM','endHM','giftTotal','lucky','regOn','screenOn','joinOpen','cyhUrl','links','customQ','roster']; // 全場共用的活動設定
 const mkCode=()=>String(Math.floor(Math.random()*10000)).padStart(4,'0'); // 挑戰碼：4 位數字
 const okCode=v=>/^\d{4}$/.test(v||'');
 const FD=(...p)=>FBS.doc(fx.db,...p);
@@ -2132,7 +2220,7 @@ async function fireInit(){
     const gate=()=>{if(role==='onboard'&&(first||!!S.joinOpen!==was)){render();if(typeof autoJoin==='function')autoJoin()}};
     if(!s.exists()){fx.setJ=null;gate();return}
     const j=s.data().j||'{}';if(j===fx.setJ){gate();return}fx.setJ=j;let c={};try{c=JSON.parse(j)}catch(e){}
-    SETK.forEach(k=>{if(k in c)S[k]=c[k];else delete S[k]});localSave();softRender();gate()},e=>console.warn('[rally] meta',e));
+    SETK.forEach(k=>{if(k in c)S[k]=c[k];else delete S[k]});cdFresh();localSave();softRender();gate()},e=>console.warn('[rally] meta',e));
   if(!S.me){try{const qs=await FBS.getDocs(FBS.query(FBS.collection(fx.db,'players'),FBS.where('owner','==',fx.uid)));if(qs.size&&role==='onboard'&&!S.me)await fireAdopt(qs.docs[0].id)}catch(e){console.warn('[rally] adopt',e)}}
   if(typeof autoJoin==='function')autoJoin(); // 從創友會系統帶屆別姓名進來的人，連線好就自動領護照
   fireMe();await fireStaffStart();firePub(true);if(staffList().length)render();
@@ -2169,7 +2257,7 @@ function fireSync(){
   if(fx.full){
     // 兌換台：本機剛標成已兌換的護照，送上去；被擋下就還原並提示
     Object.entries(S.players).forEach(([id,q])=>{if(q.redeemed&&fx.red[id]===null){fx.red[id]=q.redeemed;
-      FBS.updateDoc(FD('players',id),{redeemed:q.redeemed,redeemedBy:fx.uid}).catch(e=>{q.redeemed=null;fx.red[id]=null;fireDerive();
+      FBS.updateDoc(FD('players',id),{redeemed:q.redeemed,redeemedBy:fx.uid}).then(()=>fireRedOk(id)).catch(e=>{q.redeemed=null;fx.red[id]=null;fireDerive();
         lastVerdict={ok:false,h:'兌換沒有成功',m:e&&e.code==='permission-denied'?'這本護照可能剛被另一台兌換，或資料還沒同步，請再確認一次。':'網路不穩，請再試一次。'};
         clearTimeout(verdictTimer);verdictTimer=setTimeout(()=>{lastVerdict=null;if(role==='redeem')render()},5000);if(role==='redeem')render()})}});
     // 社團幹部：聯繫狀態
@@ -2178,6 +2266,11 @@ function fireSync(){
   if(staffHas('admin')&&fx.metaLoaded){const js=setPick();if(js!==fx.setJ){fx.setJ=js;FBS.setDoc(FD('meta','config'),{j:js,t:Date.now()}).catch(e=>fireFail(e,'meta'))}
     if(fx.pinsJ&&S.pins){const pj=JSON.stringify(Object.assign({},DEF_PINS,S.pins));if(pj!==fx.pinsJ){fx.pinsJ=pj;FBS.setDoc(FD('secret','pins'),JSON.parse(pj)).catch(e=>fireFail(e,'pins'))}}}
 }
+// 伺服器確認兌換成功：這時才顯示「兌換成功」
+function fireRedOk(id){const v=lastVerdict;
+  if(v&&v.pending&&v.pid===id){v.pending=0;v.slow=0;v.h='兌換成功 ✓';clearTimeout(verdictTimer);verdictTimer=setTimeout(()=>{lastVerdict=null;if(role==='redeem')render()},3000);
+    if(role==='redeem'){render();confetti(['#ffffff','#D9AE4E','#2E7A4C'],60,false)}}
+  else{const p=S.players[id];toast((p?p.name+' ':'')+'兌換已確認，可以發禮物',3000)}}
 /* ---------- 排名、戰報：由手上的護照資料推算 ---------- */
 function fireDerive(){
   const full=Object.entries(S.players).filter(([i,p])=>p&&p.badges&&cnt(p)===3).sort((a,b)=>(a[1].fullAt||9e15)-(b[1].fullAt||9e15)),L=luckyList();
@@ -2275,14 +2368,14 @@ async function fireJoin(cohort,name,pre){
   const ck=ckOf(cohort,name),rec=String(Math.floor(1000+Math.random()*9000));
   try{
     const c=await withTimeout(FBS.getDoc(FD('claims',ck)),9000);
-    if(c.exists()){if(await fireAdopt(c.data().pid))return;return fail(`${cohort} ${name} 已經領過護照了。換了手機或瀏覽器？請按下方「找回我的護照」。`)}
+    if(c.exists()){if(await fireAdopt(c.data().pid))return;return fail(`${cohort} ${name} 已經領過護照了。是你本人換了手機或瀏覽器？請按下方「找回我的護照」。不是你領的？請到兌換台找工作人員。`)}
     let pid=null;
     for(let i=0;i<6&&!pid;i++){const id=String(Math.floor(1000+Math.random()*9000)),b=FBS.writeBatch(fx.db);
       b.set(FD('priv',id),{owner:fx.uid,rec});b.set(FD('players',id),{owner:fx.uid,name,cohort,ck,badges:{},entered:{},redeemed:null,pre:pre?1:0,at:Date.now()});b.set(FD('claims',ck),{pid:id});
       try{await withTimeout(b.commit(),9000);pid=id}catch(e){if(e.code!=='permission-denied')throw e}}
     if(!pid)return fail('領取沒有成功，請再按一次；還是不行請找現場關主協助。');
     S.players[pid]={owner:fx.uid,name,cohort,ck,rec,badges:{},entered:{},redeemed:null,pre:pre?1:0};S.me=pid;S.joined=1;fx.meJ=JSON.stringify(meSync(S.players[pid]));localSave();
-    ob.busy=0;ob.err='';role='player';game=null;ptab='passport';fireMe();render();toast('護照已領取，找回碼 '+rec);
+    ob.busy=0;ob.err='';role='player';game=null;ptab='passport';fireMe();render();toast('護照已領取，找回碼 '+rec,5000);
     if(fx.pend){const e=fx.pend;fx.pend=null;fireEnter(e.k,e.t)}
   }catch(e){console.warn('[rally] join',e);fail('網路不穩，請再試一次')}
 }
@@ -2309,6 +2402,8 @@ async function fireRecover(cohort,name,rec){
     if(fx.pend){const e=fx.pend;fx.pend=null;fireEnter(e.k,e.t)}
   }catch(e){console.warn('[rally] recover',e);fail('網路不穩，請再試一次')}
 }
+// 釋放一本護照：名字被別人點走、或本人換手機又沒有找回碼時用。刪除後名字可以重新領取
+async function fireRelease(pid){const p=S.players[pid]||{},b=FBS.writeBatch(fx.db);b.delete(FD('players',pid));b.delete(FD('priv',pid));b.delete(FD('claims',p.ck||ckOf(p.cohort||'',p.name||'')));await withTimeout(b.commit(),9000)}
 /* ---------- 管理後台：清除全部資料（測試完歸零用） ---------- */
 async function fireWipe(){
   const refs=[],ps=await FBS.getDocs(FBS.collection(fx.db,'players')),ls=await FBS.getDocs(FBS.collection(fx.db,'leads'));
@@ -2322,7 +2417,7 @@ function softRender(){clearTimeout(srT);srT=setTimeout(()=>{
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='role')return;
   if(!$('#modal').hidden)return;
   if(role==='player'){if(game||!['passport','stations','battle'].includes(ptab))return}
-  else if(role==='admin'){if((stab.admin||'overview')!=='overview')return}
+  else if(role==='admin'){if(!['overview','roster'].includes(stab.admin||'overview')||stab.rel)return}
   else if(role==='onboard'||role==='staffLogin')return;
   else if(role==='redeem'&&lastVerdict)return;
   render()},250)}
