@@ -2433,6 +2433,7 @@ async function fireRecover(cohort,name,rec){
 // 管理後台：今天有哪些手機用工作人員 PIN 登入過；名字取自同一支手機報名的人
 async function fireStaffSeen(){const d0=new Date();d0.setHours(0,0,0,0);const out={t:Date.now(),g:{}},own={};
   Object.values(S.players).forEach(p=>{if(p&&p.owner&&p.name)own[p.owner]=(p.cohort?p.cohort+' ':'')+p.name});
+  {const m=S.me&&S.players[S.me];if(m&&m.name)own[fx.uid]=(m.cohort?m.cohort+' ':'')+m.name} // 這支手機自己的報名資料沒有 owner 欄位，另外補上
   const qs=await withTimeout(FBS.getDocs(FBS.collection(fx.db,'staff')),9000);
   qs.forEach(d=>{const v=d.data()||{};if(!(v.at>=d0.getTime()))return;Object.keys(v.r||{}).forEach(k=>{(out.g[k]=out.g[k]||[]).push(own[d.id]||'')})});
   return out}
