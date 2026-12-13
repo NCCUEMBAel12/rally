@@ -610,6 +610,7 @@ body:not(.scr) .sbar.rate{grid-template-columns:24px 112px 1fr 50px!important}
 .sfeed{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;font-size:clamp(16px,1.5vw,20px);padding:4px 0;border-top:1px dashed var(--line)}
 .sfeed.new{animation:bpop .5s cubic-bezier(.2,1.6,.4,1);background:#FFF6DC;border-radius:10px}
 .scr-note{font-size:13px;text-align:center}
+.sbar.xr,.sbar.xr.rate{grid-template-columns:34px 1fr 76px;font-size:clamp(15px,1.5vw,19px)}.sbar.xr .tr{display:none}.sbar.xr .ct{color:var(--muted)}
 .sbar.me{background:#FFF3C4;border-radius:10px;box-shadow:0 0 0 4px #FFF3C4}
 .sbar .nm i.you{background:var(--ink)}
 body:not(.scr) .sbar{grid-template-columns:24px 104px 1fr 30px;gap:8px;font-size:17px}
@@ -1848,18 +1849,23 @@ function cohortBoard(metric){ // metric: 'full' 集滿人數（預設）、'reg'
   Object.values(S.players).forEach(p=>{if(p.cohort&&(reg||cnt(p)===3))m[p.cohort]=(m[p.cohort]||0)+1});
   // 有名冊：各屆人數不同，改用「人數 ÷ 該屆名冊人數」的比例排名；名冊外的屆別（如嘉賓）排在最後，只顯示人數
   const R=roster(),tot={};R.forEach(r=>{tot[r.c]=(tot[r.c]||0)+1});
-  const rows=Object.entries(m).filter(x=>x[1]>0).map(([c,v])=>{const t=tot[c]||0;return [c,v,t,t?Math.min(1,v/t):-1]});
-  if(!R.length)return rows.sort((a,b)=>b[1]-a[1]||COHORTS.indexOf(a[0])-COHORTS.indexOf(b[0]));
-  return rows.sort((a,b)=>b[3]-a[3]||b[1]-a[1]||COHORTS.indexOf(a[0])-COHORTS.indexOf(b[0]));
+  // 師長、班媽/輔導員、嘉賓不是屆別：不排名次，固定放在榜單最下面，只顯示人數
+  const rows=Object.entries(m).filter(x=>x[1]>0).map(([c,v])=>{const t=ranked(c)?tot[c]||0:0;return [c,v,t,t?Math.min(1,v/t):-1]});
+  const ord=(a,b)=>COHORTS.indexOf(a[0])-COHORTS.indexOf(b[0]),grp=(a,b)=>ranked(b[0])-ranked(a[0]);
+  if(!R.length)return rows.sort((a,b)=>grp(a,b)||(ranked(a[0])?b[1]-a[1]:0)||ord(a,b));
+  return rows.sort((a,b)=>grp(a,b)||(ranked(a[0])?b[3]-a[3]||b[1]-a[1]:0)||ord(a,b));
 }
+const ranked=c=>/^創\d+$/.test(c||'');
+const rankedRows=rows=>rows.filter(r=>ranked(r[0])),extraRows=rows=>rows.filter(r=>!ranked(r[0]));
+const extraBar=(r,mine)=>`<div class="sbar xr ${r[0]===mine?'me':''}" style="--w:0%;--col:#B9B2A4;grid-template-columns:34px 1fr auto"><span class="rk">–</span><span class="nm">${r[0]}${r[0]===mine?'<i class="you">你</i>':''}</span><span class="tr"><span></span></span><span class="ct">${r[1]} 人</span></div>`;
 const rateOn=()=>roster().length>0;
 const pctOf=r=>Math.round(r[3]*100);
 const barW=(r,max)=>Math.max(6,rateOn()?(r[3]>0?r[3]*100:0):r[1]/max*100);
 const barCt=r=>rateOn()&&r[2]?pctOf(r)+'%':r[1];
 const barSub=r=>rateOn()&&r[2]?`<small class="frac">${r[1]}/${r[2]}</small>`:'';
 function rScreen(){
-  const rows=cohortBoard(),total=rows.reduce((t,x)=>t+x[1],0),max=rows.length?rows[0][1]:1,top=rows.slice(0,10),feed=S.fullLog.slice(0,5);
-  const sig=JSON.stringify([rows,feed.map(f=>f.r)]),fresh=screenSig&&sig!==screenSig;screenSig=sig;
+  const all=cohortBoard(),rows=rankedRows(all),xr=extraRows(all),total=all.reduce((t,x)=>t+x[1],0),max=rows.length?rows[0][1]:1,top=rows.slice(0,10),feed=S.fullLog.slice(0,5);
+  const sig=JSON.stringify([all,feed.map(f=>f.r)]),fresh=screenSig&&sig!==screenSig;screenSig=sig;
   const COL=['#D9A520','#1E5A43','#D9477C','#F2B705'];
   main.innerHTML=`<div class="scr-wrap">
     <div class="scr-top">
@@ -1870,7 +1876,8 @@ function rScreen(){
     <div class="scr-main">
       <div class="scr-bars">${top.length?top.map((r,i)=>{const c=r[0];return `<div class="sbar ${rateOn()?'rate':''} ${i?'':'lead'}" style="--w:${barW(r,max)}%;--col:${i?COL[1+(i-1)%3]:COL[0]};animation-delay:${i*70}ms">
           <span class="rk">${i+1}</span><span class="nm">${c}${barSub(r)}${i?'':'<i>領先</i>'}</span><span class="tr"><span></span></span><span class="ct">${barCt(r)}</span></div>`}).join(''):'<div class="muted">還沒有人集滿，第一名會是哪一屆？</div>'}
-        ${rows.length>10?`<div class="muted" style="font-size:14px">另外 ${rows.length-10} 個屆別努力中</div>`:''}</div>
+        ${rows.length>10?`<div class="muted" style="font-size:14px">另外 ${rows.length-10} 個屆別努力中</div>`:''}
+        ${xr.length?`<div class="muted" style="font-size:15px;margin-top:4px">不列入排名：${xr.map(r=>`${r[0]} ${r[1]} 人`).join('・')}</div>`:''}</div>
       <aside class="scr-side">
         <img class="banner" style="margin:0" src="${BANNER}" alt="三個社團的吉祥物">
         <div class="lbl">剛剛集滿</div>
@@ -1926,11 +1933,12 @@ document.addEventListener('visibilitychange',syncWake); // 大螢幕預設隱藏
 function syncScreenOpt(){const sel=document.querySelector('option[value="cadre"]').parentNode,o=sel.querySelector('option[value="screen"]');if(screenOn()&&!o){const n=document.createElement('option');n.value='screen';n.textContent='大螢幕・屆別應援團';sel.insertBefore(n,sel.querySelector('optgroup'))}else if(!screenOn()&&o){o.remove()}} // 報到榜預設隱藏，管理後台可開啟
 function rBattle(){
   const p=me(),before=!!(S.startAt&&Date.now()<S.startAt),bt0=stab.bt||(before&&regOn()?'reg':'rank'),bt=bt0==='reg'&&!regOn()?'rank':bt0,reg=bt==='reg';
-  const full=cohortBoard(),regs=cohortBoard('reg'),rows=reg?regs:full,total=full.reduce((t,x)=>t+x[1],0),regTotal=regs.reduce((t,x)=>t+x[1],0);
+  const full=cohortBoard(),regs=cohortBoard('reg'),allRows=reg?regs:full,rows=rankedRows(allRows),xr=extraRows(allRows),total=full.reduce((t,x)=>t+x[1],0),regTotal=regs.reduce((t,x)=>t+x[1],0);
   const max=rows.length?rows[0][1]:1,mine=p.cohort,mi=rows.findIndex(x=>x[0]===mine),done=cnt(p)===3,unit=reg?'登入':'集滿';
   const COL=['#D9A520','#1E5A43','#D9477C','#F2B705'];
   let line='';
-  if(mine){
+  if(mine&&!ranked(mine)){const x=xr.find(r=>r[0]===mine);line=x?`${mine} 目前 ${x[1]} 人${unit}（不列入屆別排名）`:`${mine} 還沒有人${unit}，你可以當第一個！`}
+  else if(mine){
     if(mi<0)line=`${mine} 還沒有人${unit}，你可以當第一個！`;
     else if(mi===0)line=rateOn()&&rows[0][2]?`${mine} 目前第 1 名：${rows[0][2]} 人裡有 ${rows[0][1]} 人${unit}（${pctOf(rows[0])}%）`:rows[1]?`${mine} 目前第 1 名，領先${rows[1][0]} ${rows[0][1]-rows[1][1]} 人`:`${mine} 目前第 1 名`;
     else if(rateOn()&&rows[mi][2]){const a=rows[mi],b=rows[mi-1],need=b[2]?Math.max(1,Math.floor(b[3]*a[2]+1e-9)+1-a[1]):1;
@@ -1948,7 +1956,7 @@ function rBattle(){
      <button class="small-btn" id="inv">複製邀請訊息，揪同屆一起來</button></div>`:''}
    <div class="subtabs st4" style="margin:0">${[['rank','集滿榜'],['reg','報到榜'],['feed','剛剛集滿'],['game','遊戲榜']].filter(x=>x[0]!=='reg'||regOn()).map(([v,n])=>`<button aria-selected="${v===bt}" data-bt="${v}">${n}</button>`).join('')}</div>
    ${bt==='game'?`<div class="chips">${KEYS.map(x=>`<button class="small-btn" data-gb="${x}" ${x===(stab.gb||'golf')?`style="border-color:var(--ink);font-weight:700"`:''}>${ST[x].name}</button>`).join('')}</div><div class="gbs">${gameBoardHTML(stab.gb||'golf')}</div><div class="muted" style="font-size:13px">${FIRE?'全場排名，約每分鐘更新一次':'原型為範例名單＋你的成績，正式版顯示全場即時排名'}</div>`:bt==='feed'?`<div class="scr-side" style="padding:8px 14px">${feed.length?feed.map(f=>`<div class="sfeed"><span class="medal" style="background:var(--gold);width:30px;height:30px;font-size:13px">${f.r}</span><span><b>${f.c}</b>　${maskName(f.n)}${f.lucky?'<span class="luck">幸運兒</span>':''}${f.ex?'<span class="ex">範例</span>':''}</span><span class="mono muted">${f.t}</span></div>`).join(''):'<div class="muted">等待第一位集滿的人</div>'}</div>`:
-     `<div class="scr-bars" style="padding:14px 12px">${show.length?show.map(bar).join(''):`<div class="muted">還沒有人${unit}，第一名會是哪一屆？</div>`}${rows.length>show.length?`<div class="muted" style="font-size:14px">另外 ${rows.length-show.length} 個屆別努力中</div>`:''}<div class="muted" style="font-size:13px">${rateOn()?(reg?'報到榜：各屆已登入人數 ÷ 該屆出席名單人數，比例高的排前面':'集滿榜：各屆集滿三章人數 ÷ 該屆出席名單人數，比例高的排前面'):(reg?'報到榜：各屆已登入的人數，當天提早登入就會開始累積':'集滿榜：各屆集滿三章的人數')}</div></div>`}
+     `<div class="scr-bars" style="padding:14px 12px">${show.length?show.map(bar).join(''):`<div class="muted">還沒有人${unit}，第一名會是哪一屆？</div>`}${rows.length>show.length?`<div class="muted" style="font-size:14px">另外 ${rows.length-show.length} 個屆別努力中</div>`:''}${xr.length?`<div class="muted" style="font-size:13px;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px">不列入排名</div>${xr.map(r=>extraBar(r,mine)).join('')}`:''}<div class="muted" style="font-size:13px">${rateOn()?(reg?'報到榜：各屆已登入人數 ÷ 該屆出席名單人數，比例高的排前面':'集滿榜：各屆集滿三章人數 ÷ 該屆出席名單人數，比例高的排前面'):(reg?'報到榜：各屆已登入的人數，當天提早登入就會開始累積':'集滿榜：各屆集滿三章的人數')}</div></div>`}
   </div>`;
   main.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{stab.bt=b.dataset.bt;render()});
   main.querySelectorAll('[data-gb]').forEach(b=>b.onclick=()=>{stab.gb=b.dataset.gb;render()});
@@ -2101,7 +2109,7 @@ function rAdmin(){
       <div class="muted" style="font-size:14px">人次最低的關卡可能排隊或太難，可請關主調整。</div></div>`;
     {const d=$('#stf');if(d){d.ontoggle=()=>{stab.stfOpen=d.open};$('#stfb').onclick=()=>{$('#stfb').disabled=true;fireStaffSeen().then(r=>{stab.stf=r;stab.stfOpen=true;render()}).catch(e=>{console.warn(e);stab.stf={err:e&&e.code==='permission-denied'?'資料庫規則不允許後台讀取工作人員登入紀錄，需要更新規則才能使用這項功能。':'讀取失敗，請確認網路後再試。'};stab.stfOpen=true;render()})}}}
   }else if(t==='report'){
-    const full=cohortBoard(),top3=full.slice(0,3),players=S.base.players+ps.length,fullN=fullCount(),red=redCount(),per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
+    const full=cohortBoard(),top3=rankedRows(full).slice(0,3),players=S.base.players+ps.length,fullN=fullCount(),red=redCount(),per=KEYS.map(k=>[k,passCount(k)]).sort((a,b)=>b[1]-a[1]);
     const fast=ps.filter(x=>cnt(x)===3).map(x=>{const ts=KEYS.map(k=>tmin(x.badges[k]));return[x,Math.max(...ts)-Math.min(...ts)]}).sort((a,b)=>a[1]-b[1])[0];
     const boat=ps.filter(x=>x.dragonT).sort((a,b)=>a.dragonT-b.dragonT)[0],who=x=>`${x.cohort||''} ${maskName(x.name)}`.trim();
     const lines=[`【社團巡禮 戰報】`,`今天共 ${players} 位登入，${fullN} 位集滿三章，${red} 位已領禮物。`,
