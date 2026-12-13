@@ -625,10 +625,14 @@ body:not(.scr) .sfeed{font-size:16px}
 .pick img{width:34px;height:34px;border-radius:50%;background:#fff}
 .cardcv{display:block;margin:0 auto;height:min(45dvh,420px);width:auto;max-width:100%;border-radius:14px;box-shadow:0 8px 22px -12px rgb(0 0 0 / .45);touch-action:none;background:#FFFDF8}
 .cwrap{position:relative;display:flex;justify-content:center}
-.chint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgb(29 42 47 / .78);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:chintout .5s 4s forwards}
+.chint{text-align:center;color:var(--muted);font-size:12px;line-height:1.2;margin:-2px 0}
+.sayc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:58px;padding-bottom:1px}.sayc::-webkit-scrollbar{display:none}
+.sayc button{flex:none;min-height:32px;padding:2px 11px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.sayc button[aria-pressed="true"]{border-color:var(--ink);background:#FFF6DC}
 @keyframes chintout{to{opacity:0;visibility:hidden}}
 .cardcv.wide{height:auto;width:100%;max-height:45dvh}
-@media (max-height:800px){.cardcv:not(.wide){height:min(36dvh,420px)}.cardcv.wide{width:min(100%,calc(34dvh * 4 / 3))}main:has(.cwrap) .pick button{min-height:40px}main:has(.cwrap) .btn{min-height:46px;padding-block:8px}main:has(.cwrap) #ct{padding-block:8px}main:has(.cwrap)>.stack{gap:6px!important}}
+@media (max-height:800px){.cardcv:not(.wide){height:min(36dvh,420px)}.cardcv.wide{width:min(100%,calc(34dvh * 4 / 3))}main:has(.cwrap) .pick button{min-height:40px}main:has(.cwrap) .btn{min-height:46px;padding-block:8px}main:has(.cwrap) #ct{padding-block:8px}main:has(.cwrap)>.stack{gap:6px!important}.sayc button{min-height:30px}}
+@media (max-height:700px){.chint{display:none}.cardcv:not(.wide){height:min(30dvh,420px)}.sayc button{min-height:28px;font-size:12px}}
 img.cardcv{touch-action:auto;-webkit-touch-callout:default;user-select:auto}
 input[type=range]{accent-color:var(--gold);min-height:32px}
 .modal{position:fixed;inset:0;z-index:30;background:rgb(10 16 18 / .62);display:grid;place-items:center;
@@ -643,7 +647,7 @@ input[type=range]{accent-color:var(--gold);min-height:32px}
 /* 矮螢幕（小尺寸手機、或在 App 內開啟時可視高度變小）：再收緊一輪，盡量維持不滑動 */
 @media (max-height:640px){
   .race.r3{height:132px}.pad{height:min(230px,26dvh)}
-  .cardcv:not(.wide){height:min(31dvh,420px)}.cardcv.wide{width:min(100%,calc(29dvh * 4 / 3))}
+  .cardcv:not(.wide){height:min(26dvh,420px)}.cardcv.wide{width:min(100%,calc(26dvh * 4 / 3))}
 }
 @media (max-height:600px){
   header{padding-block:6px 4px}.brand .emb{height:34px}.brand{font-size:18px}.brand small{font-size:11px}
@@ -1039,7 +1043,7 @@ function rPassport(){
      ${ring}</div>
     <div class="pp-v"><span>徽章 BADGES</span><span>點徽章看社團簡介</span></div>
     <div class="stamps">${KEYS.map(k=>`<button class="stampbtn" data-club="${k}" aria-label="${ST[k].name}社團簡介">${p.badges[k]?stampHTML(k,p.badges[k]):`<div class="slot"><img src="${MASC[k]}" alt=""><span>${ST[k].name}</span></div>`}</button>`).join('')}</div>
-    <div class="mrz" title="換手機時，用姓名加找回碼 ${p.rec} 找回紀錄">編號 ${S.me}・找回碼 ${p.rec}</div>
+    <div class="mrz" title="換手機時，用姓名加找回碼 ${p.rec} 找回紀錄">P&lt;AMPE&lt;${cohortCode(p.cohort)}&lt;${S.me}&lt;&lt;${p.rec}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
     <button class="cardchip" id="cardchip" hidden onclick="goCard(${n===3?"'all'":"''"})"><span class="th"><img src="${BANNER}" alt=""></span>${n===3?'做集滿小卡':'做小卡'} ✨ ›</button>
    </div>
    ${next}
@@ -1680,6 +1684,7 @@ let CW=1080,CH=1350; // 小卡尺寸（橫式合照為 1440×1080）
 const cardSize=()=>{[CW,CH]=card.layout==='wide'?[1440,1080]:[1080,1350]};
 const LAYOUTS=[['classic','經典'],['badge','圓形'],['polaroid','拍立得'],['full','滿版'],['wide','橫式']];
 const card={img:null,zoom:1,ox:0,oy:0,frame:'all',layout:'classic',name:true,text:'共好未來',url:null};
+const SAYS=['共好未來','我來巡禮了！','社團見！','同舟共濟，一條龍到底','義氣相挺','男生硬邦邦 女生水噹噹','Nice shot！','集滿三章啦'];
 const cardWin=()=>({badge:{c:1,x:150,y:150,w:780,h:780},polaroid:{x:150,y:215,w:780,h:740,r:6},full:{x:0,y:0,w:CW,h:CH,r:0},wide:{x:50,y:170,w:1340,h:720,r:36}})[card.layout]||{x:70,y:200,w:940,h:800,r:48}; // 照片視窗
 const imgCache={};
 const loadImg=src=>imgCache[src]||(imgCache[src]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src}));
@@ -1705,7 +1710,7 @@ async function drawCard(cv){
     else{x.fillStyle=k?TINT[k]:'#F4EFE2';x.fillRect(W.x,W.y,W.w,W.h);x.fillStyle='#8A8F8C';x.textAlign='center';x.font='700 54px '+DISP;x.fillText('放上你的照片',W.x+W.w/2,W.y+W.h/2-20);x.font='500 32px '+BODY;x.fillText('和吉祥物合成一張小卡',W.x+W.w/2,W.y+W.h/2+36);x.font='500 26px '+BODY;x.fillText('照片只在你的手機上合成，不會上傳',W.x+W.w/2,W.y+W.h/2+86);x.textAlign='left'}
     x.restore()};
   const mascot=(h,right,bottom)=>{const aw=art.width*h/art.height,ax=CW-aw-right;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(art,ax,CH-h-bottom,aw,h);x.restore();return ax};
-  const dateAt=(X,Y,color,fs=68)=>{x.textAlign='left';x.fillStyle=color;x.font='700 '+fs+'px "Caveat","Bradley Hand","Segoe Script",cursive';x.fillText(ds,X,Y+4)}; // 小卡上的日期（製作當天）
+  const dateAt=(X,Y,color,fs=68,maxW=0)=>{x.textAlign='left';x.fillStyle=color;const F=s=>'700 '+s+'px "Caveat","Bradley Hand","Segoe Script",cursive';x.font=F(fs);if(maxW>0){const w=x.measureText(ds).width;if(w>maxW)x.font=F(Math.max(30,Math.floor(fs*maxW/w)))}x.fillText(ds,X,Y+4)}; // 小卡上的日期（製作當天）
   const say=card.text.trim();
   const who=(X,Y,maxW,c1,c2)=>{x.textAlign='left';if(card.name){x.fillStyle=c1;x.font='700 62px '+DISP;x.fillText(name,X,Y,maxW);x.fillStyle=c2;x.font='700 34px '+BODY;x.fillText(sub,X+2,Y+46,maxW)}
     if(say){let fs=card.name?54:66;x.font=`700 ${fs}px `+DISP;const w=x.measureText(say).width;if(w>maxW){fs=Math.max(26,Math.floor(fs*maxW/w));x.font=`700 ${fs}px `+DISP}x.fillStyle=c1;x.fillText(say,X,card.name?Y+114:Y+56,maxW)}}; // 姓名、屆別、自己寫的一句話
@@ -1715,7 +1720,7 @@ async function drawCard(cv){
     let g=x.createLinearGradient(0,0,0,300);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,CW,300);
     g=x.createLinearGradient(0,CH-520,0,CH);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,CH-520,CW,520);
     band(26);const ew=emb(56,52,122,'#fff');x.fillStyle='#fff';x.font='700 62px '+DISP;x.fillText(TITLE,60+ew,118);x.font='500 28px '+BODY;x.fillStyle='rgba(255,255,255,.85)';x.fillText(EVENT,62+ew,162);
-    const ax=mascot(k?450:330,k?30:24,k?20:30);who(60,CH-236,ax-80,'#fff','#F6D77A');dateAt(60,CH-58,'#fff');
+    const ax=mascot(k?450:330,k?30:24,k?20:30);who(60,CH-236,ax-80,'#fff','#F6D77A');dateAt(60,CH-58,'#fff',68,ax-80);
   }else if(L==='wide'){ // 橫式合照 4:3
     x.fillStyle='#FFFDF8';x.fillRect(0,0,CW,CH);band(26);
     const ew=emb(50,40,118,'#1D2A2F');x.fillStyle='#1D2A2F';x.font='700 60px '+DISP;x.fillText(TITLE,54+ew,104);x.fillStyle='#5F6B70';x.font='500 28px '+BODY;x.fillText(EVENT,56+ew,146);
@@ -1752,13 +1757,13 @@ async function drawCard(cv){
       if(say){let fs=card.name?42:56;x.font=`700 ${fs}px `+DISP;const w=x.measureText(say).width,mx=620;if(w>mx){fs=Math.max(26,Math.floor(fs*mx/w));x.font=`700 ${fs}px `+DISP}x.fillStyle='#1D2A2F';x.fillText(say,60,card.name?ty:ty+24,mx)}
       x.textAlign='right';x.fillStyle='#A87A1C';x.font='700 62px "Caveat","Bradley Hand","Segoe Script",cursive';x.fillText(ds,CW-56,SY+86);x.textAlign='left';
     }else{const Y0=card.name?(say?1104:1140):1096,dy=card.name?(say?Y0+114+80:Y0+46+86):(say?Y0+56+86:1200);
-      if(k==='golf'){const mh=720,mw=art.width*mh/art.height,TX=16+mw+24;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(art,16,830,mw,mh);x.restore();who(TX,Y0,CW-56-TX,'#1D2A2F','#A87A1C');dateAt(TX,dy,'#A87A1C')} // 高球會老鷹放左下角，文字移到右邊
-      else{const ax=mascot(720,-6,-260);who(64,Y0,ax-112,'#1D2A2F','#A87A1C');dateAt(64,dy,'#A87A1C')}} // 圓形版：文字和日期靠攏成一組，垂直置中在下方留白
+      if(k==='golf'){const mh=720,mw=art.width*mh/art.height,TX=16+mw+24;x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(art,16,830,mw,mh);x.restore();who(TX,Y0,CW-56-TX,'#1D2A2F','#A87A1C');dateAt(TX,dy,'#A87A1C',68,CW-56-TX)} // 高球會老鷹放左下角，文字移到右邊
+      else{const ax=mascot(720,-6,-260);who(64,Y0,ax-112,'#1D2A2F','#A87A1C');dateAt(64,dy,'#A87A1C',68,ax-112)}} // 圓形版：文字和日期靠攏成一組，垂直置中在下方留白
   }else{
     x.fillStyle='#FFFDF8';x.fillRect(0,0,CW,CH);band(30);const ew=emb(66,54,128,'#1D2A2F');
     x.fillStyle='#1D2A2F';x.font='700 66px '+DISP;x.fillText(TITLE,70+ew,122);x.fillStyle='#5F6B70';x.font='500 30px '+BODY;x.fillText(EVENT,72+ew,170);
     photo();x.lineWidth=10;x.strokeStyle=accent;path();x.stroke();
-    const ax=mascot(k?470:350,k?40:30,k?24:34);who(70,1100,ax-90,'#1D2A2F','#A87A1C');dateAt(70,1280,'#A87A1C');
+    const ax=mascot(k?470:350,k?40:30,k?24:34);who(70,1100,ax-90,'#1D2A2F','#A87A1C');dateAt(70,1280,'#A87A1C',68,ax-90);
   }
 }
 // 小卡預覽：把下方剩餘的空白拿來放大預覽圖（最多放到和畫面一樣寬）
@@ -1767,23 +1772,26 @@ function fitCard(){
   els.forEach(e=>{e.style.height='';e.style.width='';e.style.maxHeight=''});w.parentElement.style.marginBottom='';
   const cv=els.find(e=>!e.hidden)||els[0],r=cv.getBoundingClientRect();if(!r.height)return;
   const sw=document.getElementById('swbar'),lim=Math.min(tb.getBoundingClientRect().top,sw&&!sw.hidden&&sw.getBoundingClientRect().height?sw.getBoundingClientRect().top:1e9);
-  const avail=lim-10-w.parentElement.getBoundingClientRect().bottom;if(avail<4)return;
-  const asp=CW/CH,h=Math.min(r.height+avail,w.clientWidth/asp);if(h<=r.height+1)return;
-  els.forEach(e=>{e.style.height=h+'px';e.style.width=h*asp+'px';e.style.maxHeight='none'});
-  w.parentElement.style.marginBottom=-(h-r.height)+'px'; // 用掉的是頁尾預留的空白，不讓頁面因此變長
+  const P=w.parentElement,avail=lim-10-P.getBoundingClientRect().bottom,asp=CW/CH;
+  const h=avail<0?Math.max(150,r.height+avail):Math.min(r.height+avail,w.clientWidth/asp); // 放不下就縮小預覽，有空白就放大
+  if(Math.abs(h-r.height)>1)els.forEach(e=>{e.style.height=h+'px';e.style.width=h*asp+'px';e.style.maxHeight='none'});
+  const ov=document.documentElement.scrollHeight-innerHeight;
+  if(ov>0&&P.getBoundingClientRect().bottom<=lim)P.style.marginBottom=-ov+'px'; // 內容都在頁籤列上方時，收掉頁尾多出來的捲動
 }
 addEventListener('resize',()=>{if(typeof ptab!=='undefined'&&ptab==='card'&&document.querySelector('.cardcv'))fitCard()});
 function rCard(){
   const has=!!card.img;cardSize();const wd=card.layout==='wide'?' wide':'';
   main.innerHTML=`<div class="stack" style="gap:8px">
     <div class="cwrap"><canvas id="cc" class="cardcv${wd}" width="${CW}" height="${CH}" aria-label="吉祥物合照小卡預覽"></canvas>
-    <img id="cimg" class="cardcv${wd}" alt="合成好的小卡" hidden>${has&&!stab.cardDragged?'<div class="chint" id="chint">拖曳照片調整位置・照片不會上傳</div>':''}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="btn ghost" for="cfile" style="display:grid;place-items:center;cursor:pointer">${has?'換一張照片':'選照片'}</label><button class="btn" id="csave" ${has?'':'disabled'}>完成小卡</button></div>
+    <img id="cimg" class="cardcv${wd}" alt="合成好的小卡" hidden></div>
+    ${has?'<div class="chint" id="chint">拖曳移動、兩指縮放・照片不會上傳</div>':''}
+    ${has?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="btn ghost" for="cfile" style="display:grid;place-items:center;cursor:pointer">換一張照片</label><button class="btn" id="csave">完成小卡</button></div>`
+      :`<label class="btn" for="cfile" style="display:grid;place-items:center;cursor:pointer">選照片，開始做小卡</label>`}
     <input type="file" id="cfile" accept="image/*" hidden>
     <div class="pick"><span class="lbl">版型</span>${LAYOUTS.map(([v,n])=>`<button aria-pressed="${v===card.layout}" data-ly="${v}">${n}</button>`).join('')}</div>
     <div class="pick"><span class="lbl">吉祥物</span>${[['all','三隻'],...KEYS.map(k=>[k,''])].map(([v,n])=>`<button aria-pressed="${v===card.frame}" data-fr="${v}" aria-label="${v==='all'?'三隻合照':ST[v].name}">${v==='all'?n:`<img src="${MASC[v]}" alt="">`}</button>`).join('')}</div>
-    <div class="pick" style="flex-wrap:nowrap"><label class="lbl" for="ct" style="white-space:nowrap">留言</label><input type="text" id="ct" maxlength="16" list="ctl" value="${card.text.replace(/"/g,'&quot;')}" placeholder="點這裡輸入想說的話（最多 16 字）" aria-label="小卡上的自訂留言" style="font-size:16px;flex:1;min-width:0"></div>
-    <datalist id="ctl">${['共好未來','我來巡禮了！','社團見！','同舟共濟，一條龍到底','義氣相挺','男生硬邦邦 女生水噹噹','Nice shot！','集滿三章啦'].map(t=>`<option value="${t}">`).join('')}</datalist>
+    <div class="pick" style="flex-wrap:nowrap"><label class="lbl" for="ct" style="white-space:nowrap">留言</label><input type="text" id="ct" maxlength="16" value="${card.text.replace(/"/g,'&quot;')}" placeholder="點這裡輸入想說的話（最多 16 字）" aria-label="小卡上的自訂留言" style="font-size:16px;flex:1;min-width:0"></div>
+    <div class="sayc" id="sayc" aria-label="留言快選">${SAYS.map(t=>`<button type="button" data-say="${t}" aria-pressed="${t===card.text.trim()}">${t}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center">
       <label for="cz" style="flex-direction:row;font-size:15px">縮放</label><input type="range" id="cz" min="1" max="3" step="0.02" value="${card.zoom}" ${has?'':'disabled'} style="width:100%">
       <label style="flex-direction:row;align-items:center;gap:6px;font-size:15px;color:var(--ink)"><input type="checkbox" id="cn" ${card.name?'checked':''} style="width:20px;height:20px">顯示姓名</label></div>
@@ -1795,12 +1803,19 @@ function rCard(){
   main.querySelectorAll('[data-ly]').forEach(b=>b.onclick=()=>{card.layout=b.dataset.ly;card.ox=card.oy=0;render()});
   $('#cz').oninput=e=>{card.zoom=+e.target.value;redraw()};
   $('#cn').onchange=e=>{card.name=e.target.checked;redraw()};
-  $('#ct').oninput=e=>{card.text=e.target.value;redraw()};
-  let drag=null;
-  cv.onpointerdown=e=>{if(!card.img)return;stab.cardDragged=1;if($('#chint'))$('#chint').remove();drag={x:e.clientX,y:e.clientY,ox:card.ox,oy:card.oy};cv.setPointerCapture(e.pointerId)};
-  cv.onpointermove=e=>{if(!drag)return;const f=CW/cv.getBoundingClientRect().width;card.ox=drag.ox+(e.clientX-drag.x)*f;card.oy=drag.oy+(e.clientY-drag.y)*f;drawCard(cv)};
-  cv.onpointerup=cv.onpointercancel=()=>{drag=null};
-  $('#csave').onclick=async()=>{const btn=$('#csave');btn.disabled=true;await drawCard(cv);
+  const sayMark=()=>main.querySelectorAll('[data-say]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.say===card.text.trim()));
+  $('#ct').oninput=e=>{card.text=e.target.value;sayMark();redraw()};
+  main.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{card.text=b.dataset.say;$('#ct').value=card.text;sayMark();redraw()});
+  let drag=null,pinch=null;const pts=new Map(),gap=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+  cv.onclick=()=>{if(!card.img)$('#cfile').click()}; // 還沒有照片：點照片框也能選
+  cv.style.cursor=card.img?'grab':'pointer';
+  cv.onpointerdown=e=>{if(!card.img)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    if(pts.size===1){drag={x:e.clientX,y:e.clientY,ox:card.ox,oy:card.oy};pinch=null}else if(pts.size===2){drag=null;pinch={d:gap(),z:card.zoom}}};
+  cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&pts.size>=2){card.zoom=Math.max(1,Math.min(3,pinch.z*gap()/pinch.d));$('#cz').value=card.zoom;drawCard(cv)} // 兩指縮放
+    else if(drag){const f=CW/cv.getBoundingClientRect().width;card.ox=drag.ox+(e.clientX-drag.x)*f;card.oy=drag.oy+(e.clientY-drag.y)*f;drawCard(cv)}};
+  cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=null;const r=[...pts.values()][0];drag=r?{x:r.x,y:r.y,ox:card.ox,oy:card.oy}:null};
+  ($('#csave')||{}).onclick=async()=>{const btn=$('#csave');btn.disabled=true;await drawCard(cv);
     const url=cv.toDataURL('image/jpeg',.92),name='社團巡禮小卡.jpg',m=$('#modal');
     m.innerHTML=`<div class="sheet stack" style="gap:10px;padding:16px 14px"><h2 id="mt" style="font-size:20px">小卡完成！</h2>
       <img id="lbimg" src="${url}" alt="合成好的小卡" style="display:block;margin:0 auto;max-width:100%;max-height:56dvh;border-radius:12px;box-shadow:0 6px 18px -10px rgb(0 0 0 / .5);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto">
