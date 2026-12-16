@@ -1041,7 +1041,9 @@ function rPassport(){
      ${todo.length>=2?`<div class="go3 n${todo.length}">${todo.map(k=>`<button class="go" style="--c:${ST[k].c}" onclick="scan('${k}')"><div class="ic">${ico(k)}</div><div style="font-weight:700;font-size:15px">${ST[k].name}</div><span class="arrow">去挑戰 ›</span></button>`).join('')}</div>`:''}
      ${todo.length>=2?'':todo.map(k=>`<button class="go ${todo.length===1?'last':''}" style="--c:${ST[k].c}" onclick="scan('${k}')"><div class="ic">${ico(k)}</div><div style="min-width:0"><div style="font-weight:700">${ST[k].name}</div><div class="muted" style="font-size:14px">${MODES[k]?quizOf(k)[2]:ST[k].game}</div></div><span class="arrow">去挑戰 ›</span></button>`).join('')}
      <div class="hint3" id="hint3">${S.startAt&&Date.now()<S.startAt?`已登入完成！${startHM()} 開放後，到攤位掃 QR Code 開始`:`<span class="steps3"><b>①</b>${FIRE?'到攤位輸入挑戰碼':'到攤位（試玩直接點上方）'}<i>→</i><b>②</b>答對 2 題拿徽章<i>→</i><b>③</b>集滿 3 枚到兌換台領小禮</span>`}</div>`;
+  const seat=myTable();
   main.innerHTML=`<div class="stack ppv">
+   ${seat?`<div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#1C2B4A;color:#fff;border-radius:14px;padding:8px 14px;font-weight:700;font-size:17px">晚宴座位<b style="font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:#F3D27A">${seat}</b>桌</div>`:''}
    <div class="pp ${n===3?'done':''}">
     <div class="pp-hd"><b>集章卡<span>STAMP CARD</span></b><span>No. ${S.me}</span></div>
     <div class="pp-top">
@@ -1497,7 +1499,11 @@ const inRoster=(c,n)=>roster().some(r=>r.c===c&&normName(r.n)===normName(n));
 const dupPlayer=(c,n)=>Object.values(S.players).some(p=>p.cohort===c&&normName(p.name)===normName(n));
 const normCohort=c=>{c=String(c||'').trim();if(/^\d+$/.test(c))c='創'+(+c);if(/^創0\d$/.test(c))c='創'+(+c.slice(1));if(c==='班媽'||c==='輔導員')c='班媽/輔導員';return COHORTS.includes(c)?c:''};
 function addRoster(c,n,manual){c=normCohort(c);n=String(n||'').trim();if(!c||!n)return 'bad';if(inRoster(c,n))return 'dup';roster().push({c,n,m:manual?1:0});return 'ok'}
-function importRoster(text){let ok=0,dup=0,bad=0;String(text||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const a=l.split(/[\t,，、\s]+/).filter(Boolean);if(a.length<2||/屆別|姓名/.test(l)){if(!/屆別|姓名/.test(l))bad++;return}const r=addRoster(a[0],a.slice(1).join(''));r==='ok'?ok++:r==='dup'?dup++:bad++});save();return{ok,dup,bad}}
+function importRoster(text){let ok=0,dup=0,bad=0;String(text||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;const a=l.split(/[\t,，、\s]+/).filter(Boolean);if(a.length<2||/屆別|姓名/.test(l)){if(!/屆別|姓名/.test(l))bad++;return}// 最後一欄是 1–2 位數字時當作桌號（屆別、姓名、桌號）；已在名冊上的人只補上桌號
+    const last=a[a.length-1],t=a.length>2&&/^\d{1,2}$/.test(last)?+last:null,nm=a.slice(1,t!=null?-1:undefined).join('');
+    const r=addRoster(a[0],nm);r==='ok'?ok++:r==='dup'?dup++:bad++;
+    if(t!=null&&r!=='bad'){const c=normCohort(a[0]),e=roster().find(x=>x.c===c&&normName(x.n)===normName(nm));if(e)e.t=t}});save();return{ok,dup,bad}}
+const myTable=()=>{try{const p=me();if(!p||!p.name)return null;const e=roster().find(x=>x.c===p.cohort&&normName(x.n)===normName(p.name));return e&&e.t?e.t:null}catch(_){return null}};
 const SAMPLE_ROSTER='屆別\t姓名\n創12\t王大明\n創12\t林美玲\n創12\t陳志豪\n創12\t張雅婷\n創13\t李建宏\n創13\t黃淑芬\n創13\t吳宗翰\n創14\t志明\n創14\t劉怡君\n創14\t蔡承恩';
 function passHTML(id){return `<div class="stack" style="gap:8px"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><label for="${id}c">屆別<select class="f" id="${id}c">${cohortOpts('')}</select></label><label for="${id}n">姓名<input type="text" id="${id}n"></label></div><button class="btn ghost" id="${id}b">加入名冊</button><div class="muted" style="font-size:14px">當天臨時增加的人用這裡加進名冊，他就能在登入頁點到自己的名字。</div></div>`}
 function bindPass(id){const b=$('#'+id+'b');if(!b)return;b.onclick=()=>{const c=$('#'+id+'c').value,n=$('#'+id+'n').value.trim();if(!c){toast('請選擇屆別');$('#'+id+'c').focus();return}if(!n){toast('請填姓名');$('#'+id+'n').focus();return}
