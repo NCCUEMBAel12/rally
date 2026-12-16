@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// 手機開了「放大顯示」時螢幕只有約 320 寬，版面會變得很擠。這時改用 375 寬排版再整頁等比例縮小，看起來就和一般手機一樣。
+// 只在螢幕寬度小於 360 時生效，其餘手機完全不受影響。
+(function(){try{var w=Math.min(screen.width||999,screen.height||999);if(w<360){var s=(w/375).toFixed(3);
+  document.querySelector('meta[name="viewport"]').setAttribute('content','width=375,initial-scale='+s+',maximum-scale='+s+',viewport-fit=cover')}}catch(e){}})();
+</script>
 <title>社團巡禮</title>
 <meta name="description" content="高球會、桃園幫、創友一條龍，集滿三枚徽章換限量小禮，送完為止。">
 <meta name="theme-color" content="#F5F3EE">
