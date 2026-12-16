@@ -1778,7 +1778,7 @@ function fitCard(){
   const els=[...document.querySelectorAll('.cardcv')],w=document.querySelector('.cwrap'),tb=document.querySelector('.tabbar');if(!els.length||!w||!tb)return;
   els.forEach(e=>{e.style.height='';e.style.width='';e.style.maxHeight=''});w.parentElement.style.marginBottom='';
   const cv=els.find(e=>!e.hidden)||els[0],r=cv.getBoundingClientRect();if(!r.height)return;
-  const sw=document.getElementById('swbar'),lim=Math.min(tb.getBoundingClientRect().top,sw&&!sw.hidden&&sw.getBoundingClientRect().height?sw.getBoundingClientRect().top:1e9);
+  const sw=document.getElementById('swbar'),st=sw&&!sw.hidden&&sw.getBoundingClientRect().height?sw.getBoundingClientRect().top:1e9,lim=Math.min(tb.getBoundingClientRect().top,st>r.bottom?st:1e9); // 身分切換列在卡片上方時不算下緣
   const P=w.parentElement,avail=lim-10-P.getBoundingClientRect().bottom,asp=CW/CH;
   const h=avail<0?Math.max(150,r.height+avail):Math.min(r.height+avail,w.clientWidth/asp); // 放不下就縮小預覽，有空白就放大
   if(Math.abs(h-r.height)>1)els.forEach(e=>{e.style.height=h+'px';e.style.width=h*asp+'px';e.style.maxHeight='none'});
@@ -1803,7 +1803,7 @@ function rCard(){
       <label for="cz" style="flex-direction:row;font-size:15px">縮放</label><input type="range" id="cz" min="1" max="3" step="0.02" value="${card.zoom}" ${has?'':'disabled'} style="width:100%">
       <label style="flex-direction:row;align-items:center;gap:6px;font-size:15px;color:var(--ink)"><input type="checkbox" id="cn" ${card.name?'checked':''} style="width:20px;height:20px">顯示姓名</label></div>
   </div>`;
-  const cv=$('#cc'),redraw=()=>{$('#cimg').hidden=true;cv.hidden=false;drawCard(cv)};redraw();fitCard();
+  const cv=$('#cc'),redraw=()=>{$('#cimg').hidden=true;cv.hidden=false;drawCard(cv)};redraw();fitCard();requestAnimationFrame(fitCard); // 身分切換列會在這之後才排進版面，下一格再量一次
   $('#cfile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(card.url)URL.revokeObjectURL(card.url);card.url=URL.createObjectURL(f);
     const im=new Image();im.onload=()=>{card.img=im;card.zoom=1;card.ox=card.oy=0;render()};im.onerror=()=>toast('這張照片打不開，請換一張');im.src=card.url};
   main.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{const SAYC={all:'共好未來',golf:'Nice shot！',tao:'男生硬邦邦 女生水噹噹',dragon:'同舟共濟，一條龍到底'};const t=card.text.trim();if(!t||t==='義氣相挺'||Object.values(SAYC).includes(t))card.text=SAYC[b.dataset.fr]||'';card.frame=b.dataset.fr;render()});
