@@ -2166,7 +2166,8 @@ function rAdmin(){
     const SH={golf:'高',tao:'桃',dragon:'龍'};const cell=(p,k)=>`<span class="pd ${p.badges[k]?'on':''}" style="--c:${ST[k].c}" title="${ST[k].name}${p.badges[k]?' 過關 '+p.badges[k]:' 未過關'}">${SH[k]}</span>`;
     const rel=stab.rel&&S.players[stab.rel]?stab.rel:null,rp=rel&&S.players[rel];
     ad.innerHTML=`<div class="panel stack" style="gap:6px"><div style="font-weight:700">${R.length?`名冊 ${R.length} 人・已登入 ${inList.filter(r=>r.hit).length} 人`:'尚未匯入名冊（設定 → 會員名冊）'}${out?`・名單外 ${out} 人`:''}</div>
-      <div class="muted" style="font-size:14px">集滿 ${rows.filter(r=>r.hit&&cnt(r.hit.p)===3).length} 人・已兌換 ${rows.filter(r=>r.hit&&r.hit.p.redeemed).length} 人。這一頁只有管理後台看得到。</div></div>
+      <div class="muted" style="font-size:14px">集滿 ${rows.filter(r=>r.hit&&cnt(r.hit.p)===3).length} 人・已兌換 ${rows.filter(r=>r.hit&&r.hit.p.redeemed).length} 人。這一頁只有管理後台看得到。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" id="rxd">下載全部名單（CSV）</button><button class="small-btn" id="rxc">複製全部名單</button></div></div>
      ${groups.length?`<label for="rgs">屆別<select class="f" id="rgs">${groups.map(c=>`<option value="${c}" ${c===g?'selected':''}>${cl(c)}　已登入 ${rows.filter(r=>r.c===c&&r.hit).length}／${rows.filter(r=>r.c===c).length}</option>`).join('')}</select></label>
      <div class="chips">${Object.entries(F).map(([k,[l,fn]])=>`<button class="small-btn" data-rf="${k}" ${k===f?'style="border-color:var(--ink);font-weight:700"':''}>${l}（${inG.filter(fn).length}）</button>`).join('')}</div>
      ${rel?`<div class="panel stack" style="border:2px solid var(--bad)"><h3>釋放 ${escA(rp.cohort||'')} ${escA(rp.name)} 的紀錄？</h3><div class="muted" style="font-size:15px">會刪除這份集章紀錄和已集的 ${cnt(rp)} 枚徽章${rp.redeemed?'，<b>他已經兌換過小禮</b>，兌換紀錄也會消失':''}，無法復原。之後這個名字可以重新登入。<br>用在：名字被別人點走，或本人換了手機又沒有找回碼。</div><div style="display:flex;gap:8px"><button class="btn" id="rely">確定釋放</button><button class="btn ghost" id="reln">取消</button></div></div>`:''}
@@ -2178,6 +2179,10 @@ function rAdmin(){
         <td>${h?`<button class="small-btn" data-rel="${h.id}" style="min-height:36px;padding:4px 10px">釋放</button>`:''}</td></tr>`}).join(''):
        `<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">這個篩選目前沒有人</td></tr>`}
       </tbody></table></div><div class="muted" style="font-size:14px">過關欄：實心為已過關（高＝高球會、桃＝桃園幫、龍＝創友一條龍）。「名單外」是自己填屆別姓名登入的人。</div></div>`:''}`;
+    const xRows=()=>[['屆別','姓名','桌號','名冊','登入','編號','高球會','桃園幫','創友一條龍','徽章數','兌換']].concat(rows.map(r=>{const h=r.hit,p=h&&h.p,rr=R.find(x=>x.c===r.c&&x.n===r.n);
+      return [r.c==='名單外'?(r.sub||''):r.c,r.n,rr&&rr.t!=null?rr.t:'',r.c==='名單外'?'名單外':'名冊內',h?'已登入':'未登入',h?rno(h.id):''].concat(KEYS.map(k=>p&&p.badges[k]?String(p.badges[k]):''),[p?cnt(p):'',!p?'':p.redeemed?'已領 '+p.redeemed:cnt(p)===3?'集滿待領':''])}));
+    if($('#rxd'))$('#rxd').onclick=()=>{try{const csv='\ufeff'+xRows().map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download='社團巡禮名單.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已產生 社團巡禮名單.csv')}catch(e){console.warn(e);toast('下載失敗，請改用「複製全部名單」')}};
+    if($('#rxc'))$('#rxc').onclick=()=>{const t=xRows().map(a=>a.join('\t')).join('\n');try{navigator.clipboard.writeText(t).then(()=>toast('已複製 '+rows.length+' 人，可貼到 Excel 或訊息'),()=>toast('複製失敗，請改用下載'))}catch(e){toast('複製失敗，請改用下載')}};
     if($('#rgs'))$('#rgs').onchange=()=>{stab.rg=$('#rgs').value;stab.rel=null;render()};
     ad.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{stab.rf=b.dataset.rf;render()});
     ad.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{stab.rel=b.dataset.rel;render();window.scrollTo(0,0)});
